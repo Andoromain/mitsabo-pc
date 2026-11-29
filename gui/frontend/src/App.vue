@@ -77,6 +77,7 @@ import Startup from './views/Startup.vue'
 import Storage from './views/Storage.vue'
 import Disks from './views/Disks.vue'
 import Hardware from './views/Hardware.vue'
+import Crashes from './views/Crashes.vue'
 import Security from './views/Security.vue'
 import Network from './views/Network.vue'
 import Maintenance from './views/Maintenance.vue'
@@ -84,7 +85,7 @@ import Assistant from './views/Assistant.vue'
 import Reports from './views/Reports.vue'
 import Settings from './views/Settings.vue'
 
-const views = { dashboard: Dashboard, processes: Processes, startup: Startup, storage: Storage, disks: Disks, hardware: Hardware, security: Security, network: Network, maintenance: Maintenance, assistant: Assistant, reports: Reports, settings: Settings }
+const views = { dashboard: Dashboard, processes: Processes, startup: Startup, storage: Storage, disks: Disks, hardware: Hardware, crashes: Crashes, security: Security, network: Network, maintenance: Maintenance, assistant: Assistant, reports: Reports, settings: Settings }
 
 const nav = [
   { header: 'Analyse' },
@@ -94,6 +95,7 @@ const nav = [
   { value: 'disks', title: 'Santé des disques', icon: 'mdi-harddisk' },
   { value: 'storage', title: 'Stockage & nettoyage', icon: 'mdi-broom' },
   { value: 'hardware', title: 'Matériel', icon: 'mdi-memory' },
+  { value: 'crashes', title: 'Écrans bleus', icon: 'mdi-monitor-off' },
   { value: 'security', title: 'Sécurité & journaux', icon: 'mdi-shield-search' },
   { value: 'network', title: 'Réseau', icon: 'mdi-lan' },
   { header: 'Intervention' },

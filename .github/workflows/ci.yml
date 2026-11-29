@@ -113,17 +113,21 @@ jobs:
           Write-Host "cdb.exe présent sur le runner : $(Test-Path $cdb)"
           $dest = 'C:\livedump'
           New-Item -ItemType Directory $dest -Force | Out-Null
-          try {
-            $ss = Get-StorageSubSystem | Select-Object -First 1
-            $j = Start-Job { param($n, $d) Get-StorageSubSystem -FriendlyName $n | Get-StorageDiagnosticInfo -DestinationPath $d -IncludeLiveDump -ExcludeOperationalLog -ExcludeDiagnosticLog } -ArgumentList $ss.FriendlyName, $dest
-            Wait-Job $j -Timeout 600 | Out-Null
-            Receive-Job $j -ErrorAction SilentlyContinue | Out-Null
-          } catch { Write-Host "Vidage en direct impossible : $($_.Exception.Message)" }
-          $dmp = @(Get-ChildItem $dest, "$env:SystemRoot\LiveKernelReports" -Recurse -Filter *.dmp -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending) | Select-Object -First 1
-          if (-not $dmp) { Write-Host "::warning::Aucun vidage en direct produit"; exit 0 }
-          Write-Host ("Vidage : {0} ({1:n0} Mo)" -f $dmp.FullName, ($dmp.Length / 1MB))
+          # Vidage noyau en direct avec LiveKD (Microsoft Sysinternals), puis
+          # minidump au format « écran bleu » produit par cdb (.dump /m).
+          Invoke-WebRequest https://download.sysinternals.com/files/LiveKD.zip -OutFile lk.zip
+          Expand-Archive lk.zip -DestinationPath lk -Force
+          $kd = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\kd.exe"
+          & .\lk\livekd64.exe -accepteula -ml -k $kd -o "$dest\live.dmp" 2>&1 | Select-Object -Last 5 | ForEach-Object { Write-Host "livekd: $_" }
+          if (Test-Path "$dest\live.dmp") {
+            & $cdb -z "$dest\live.dmp" -c ".dump /m $dest\mini.dmp; q" 2>&1 | Select-Object -Last 3 | ForEach-Object { Write-Host "cdb: $_" }
+          }
+          Get-ChildItem $dest -Filter *.dmp | ForEach-Object { Write-Host ("Vidage : {0} ({1:n1} Mo)" -f $_.FullName, ($_.Length / 1MB)) }
+          if (-not (Get-ChildItem $dest -Filter *.dmp)) { Write-Host "::warning::Aucun vidage en direct produit"; exit 0 }
+          $dmp = Get-Item $dest
           $sw = [Diagnostics.Stopwatch]::StartNew()
           $out = & usb\mitsabo.exe run get_crash_dumps "path=$($dmp.FullName)" 2>&1
+          $out | Where-Object { -not "$_".StartsWith('{') } | Select-Object -Last 3 | ForEach-Object { Write-Host "   $_" }
           Write-Host ("get_crash_dumps code {0}  {1:n1} s" -f $LASTEXITCODE, $sw.Elapsed.TotalSeconds)
           $json = @($out | Where-Object { "$_".StartsWith('{') }) | Select-Object -Last 1
           if ($json) {

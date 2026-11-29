@@ -28,11 +28,12 @@ const LABELS = {
   get_pending_updates: 'Mises à jour en attente', get_folder_sizes: 'Plus gros dossiers', battery_report: 'Rapport batterie Windows',
   disk_benchmark: 'Test de vitesse du disque', schedule_memory_test: 'Programmer le test de la RAM', defender_update: 'Mettre à jour Defender',
   defender_scan: 'Analyse antivirus Defender', install_updates: 'Installer les mises à jour', activate_windows: 'Activer Windows (clé officielle)',
+  get_crash_dumps: 'Analyse des minidumps', get_crash_dumps_quick: 'Minidumps (lecture rapide)', enable_minidumps: 'Activer les vidages mémoire',
 }
 const DIAG = ['get_system_info', 'get_top_processes', 'get_startup_items', 'get_disk_info', 'get_cleanup_estimate', 'get_event_errors',
   'get_failed_services', 'get_boot_performance', 'get_updates_security', 'get_power_plan', 'get_network_info',
-  'get_smart_details', 'get_memory_info', 'get_temperatures', 'get_battery', 'get_drivers', 'get_license_status', 'get_bsod_analysis', 'get_security_audit']
-const DUR = [3.0, 4.2, 1.5, 3.7, 0.7, 0.7, 2.8, 0.5, 4.5, 0.5, 12.1, 1.8, 0.7, 2.5, 0.5, 5.4, 1.4, 0.5, 1.1]
+  'get_smart_details', 'get_memory_info', 'get_temperatures', 'get_battery', 'get_drivers', 'get_license_status', 'get_bsod_analysis', 'get_security_audit', 'get_crash_dumps_quick']
+const DUR = [3.0, 4.2, 1.5, 3.7, 0.7, 0.7, 2.8, 0.5, 4.5, 0.5, 12.1, 1.8, 0.7, 2.5, 0.5, 5.4, 1.4, 0.5, 1.1, 0.3]
 
 const state = { done: new Set(), dry: false, unlocked: false, model: 'claude-sonnet-5-5', hasKey: true, cpu: 12 }
 const raw = data.raw
@@ -40,6 +41,11 @@ raw.get_installed_programs ||= { count: 0, programs: [] }
 // Disques d'EXEMPLE (le runner Windows de la CI n'a que des disques virtuels,
 // sans SMART) : ils montrent l'affichage d'un SSD NVMe et d'un HDD réels.
 if (raw.get_smart_details && data.examples?.smart) raw.get_smart_details.disks.push(...data.examples.smart)
+// Vidages d'EXEMPLE (aucun écran bleu sur le runner de la CI).
+if (data.examples?.crash) {
+  raw.get_crash_dumps_quick = data.examples.crash
+  raw.get_crash_dumps = data.examples.crash_deep || data.examples.crash
+}
 
 function summary() {
   const full = DIAG.every((t) => state.done.has(t))
