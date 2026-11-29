@@ -23,6 +23,7 @@ func main() {
 		MinWidth:         1100,
 		MinHeight:        700,
 		BackgroundColour: &options.RGBA{R: 18, G: 20, B: 27, A: 1},
+		WindowStartState: options.Maximised,
 		AssetServer:      &assetserver.Options{Assets: assets},
 		OnStartup:        app.startup,
 		OnShutdown:       app.shutdown,

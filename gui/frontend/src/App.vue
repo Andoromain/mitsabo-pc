@@ -42,9 +42,13 @@
       </v-app-bar-title>
       <template #append>
         <div class="d-flex align-center ga-3 pr-4">
-          <v-chip prepend-icon="mdi-desktop-tower-monitor" variant="tonal">{{ store.info.machine }}</v-chip>
+          <v-chip prepend-icon="mdi-desktop-tower-monitor" variant="tonal" class="d-none d-xl-flex">{{ store.info.machine }}</v-chip>
           <v-switch v-model="dry" color="warning" label="Simulation" hide-details density="compact" inset class="mr-2" />
-          <v-btn variant="text" prepend-icon="mdi-restart" @click="newIntervention">Nouvelle intervention</v-btn>
+          <v-btn variant="text" prepend-icon="mdi-restart" class="d-none d-lg-flex" @click="newIntervention">Nouvelle intervention</v-btn>
+          <v-btn variant="text" icon="mdi-restart" class="d-lg-none" @click="newIntervention">
+            <v-icon icon="mdi-restart" />
+            <v-tooltip activator="parent" location="bottom">Nouvelle intervention</v-tooltip>
+          </v-btn>
           <v-btn color="primary" variant="flat" prepend-icon="mdi-stethoscope" :loading="store.diag.running" @click="runDiagnostic">Diagnostic complet</v-btn>
         </div>
       </template>
@@ -63,7 +67,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { store, runDiagnostic, refreshInfo, refreshSummary } from './store'
 import { api, isDemo } from './api'
 import ConfirmDialog from './components/ConfirmDialog.vue'
@@ -106,6 +110,12 @@ const dry = computed({
     await api.SetDryRun(v)
     await refreshInfo()
   },
+})
+
+// Option --diag : diagnostic complet dès l'ouverture.
+onMounted(async () => {
+  await refreshInfo()
+  if (store.info.auto_diag && !store.diag.running) runDiagnostic()
 })
 
 async function newIntervention() {

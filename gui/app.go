@@ -110,6 +110,7 @@ type AppInfo struct {
 	HasKey   bool   `json:"has_key"`
 	EnvKey   bool   `json:"env_key"`
 	Unlocked bool   `json:"unlocked"`
+	AutoDiag bool   `json:"auto_diag"` // option --diag : diagnostic lancé à l'ouverture
 }
 
 // Info renvoie l'état général de l'application.
@@ -122,6 +123,7 @@ func (a *App) Info() AppInfo {
 		Version: version, Machine: s.Machine, DryRun: s.DryRun, Windows: runtime.GOOS == "windows",
 		BaseDir: a.baseDir, Model: a.cfg.Model, HasKey: a.cfg.HasKey(),
 		EnvKey: os.Getenv("ANTHROPIC_API_KEY") != "", Unlocked: unlocked || os.Getenv("ANTHROPIC_API_KEY") != "",
+		AutoDiag: hasArg("--diag"),
 	}
 }
 
@@ -195,7 +197,7 @@ func (a *App) Cached(name string) any {
 // DiagSummary : constats, score et mesures clés.
 type DiagSummary struct {
 	Alerts  []report.Alert `json:"alerts"`
-	Score   int            `json:"score"`
+	Score   *int           `json:"score"` // nil tant qu'aucune mesure n'a été faite
 	Metrics report.Metrics `json:"metrics"`
 	Done    []string       `json:"done"`
 }
@@ -211,7 +213,12 @@ func (a *App) Summary() DiagSummary {
 	for k := range latest {
 		done = append(done, k)
 	}
-	return DiagSummary{Alerts: alerts, Score: report.Score(alerts), Metrics: met, Done: done}
+	sum := DiagSummary{Alerts: alerts, Metrics: met, Done: done}
+	if len(latest) > 0 {
+		sc := report.Score(alerts)
+		sum.Score = &sc
+	}
+	return sum
 }
 
 // RunDiagnostic lance le diagnostic complet en tâche de fond.
@@ -462,4 +469,13 @@ func (a *App) AgentReport() (map[string]string, error) {
 		return nil, err
 	}
 	return map[string]string{"summary": sum, "path": p}, nil
+}
+
+func hasArg(a string) bool {
+	for _, x := range os.Args[1:] {
+		if x == a {
+			return true
+		}
+	}
+	return false
 }

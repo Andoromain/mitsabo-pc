@@ -26,7 +26,7 @@ USB/
 
 ## Interface graphique
 
-`MitsaboPC.exe` (lancé par `START-GUI.bat`) : tableau de bord avec jauges et courbe temps réel CPU/RAM, processus (tri, graphiques, arrêt), démarrage (activation/désactivation, durée des boots), stockage (volumes, santé SMART, nettoyage), sécurité et journaux, réseau, maintenance (SFC, DISM, chkdsk…), assistant IA avec validation des actions, rapports et évolution du PC.
+`MitsaboPC.exe` (lancé par `START-GUI.bat`), option `--diag` pour lancer le diagnostic dès l'ouverture : tableau de bord avec jauges et courbe temps réel CPU/RAM, processus (tri, graphiques, arrêt), démarrage (activation/désactivation, durée des boots), stockage (volumes, santé SMART, nettoyage), sécurité et journaux, réseau, maintenance (SFC, DISM, chkdsk…), assistant IA avec validation des actions, rapports et évolution du PC.
 
 Nécessite le runtime WebView2 (présent sur Windows 11 et sur Windows 10 à jour).
 
