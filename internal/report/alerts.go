@@ -330,6 +330,20 @@ func Analyze(latest map[string]string) ([]Alert, Metrics) {
 		}
 	}
 
+	if c := decodeMap(latest["get_crash_dumps_quick"]); c != nil {
+		if top, ok := c["top_culprits"].(map[string]any); ok && len(top) > 0 {
+			best, n := "", 0.0
+			for k, v := range top {
+				if f, ok := num(v); ok && f > n && !strings.EqualFold(k, "ntoskrnl.exe") {
+					best, n = k, f
+				}
+			}
+			if best != "" {
+				add(Warn, "Stabilité", fmt.Sprintf("Pilote probablement en cause dans les écrans bleus : %s (%.0f vidage(s)).", best, n), "Mettre à jour ce pilote depuis le site du fabricant du PC ; voir la page Écrans bleus.")
+			}
+		}
+	}
+
 	if b := decodeMap(latest["get_battery"]); b != nil {
 		if h, ok := num(b["health_pct"]); ok && h > 0 && h < 60 {
 			lvl := Warn

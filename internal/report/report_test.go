@@ -110,3 +110,10 @@ func TestAnalyzeExtra(t *testing.T) {
 		}
 	}
 }
+
+func TestAnalyzeCrashDumps(t *testing.T) {
+	alerts, _ := Analyze(map[string]string{"get_crash_dumps_quick": `{"count":3,"top_culprits":{"ntoskrnl.exe":1,"rtwlane.sys":2}}`})
+	if len(alerts) != 1 || !strings.Contains(alerts[0].Text, "rtwlane.sys (2") {
+		t.Fatalf("%+v", alerts)
+	}
+}

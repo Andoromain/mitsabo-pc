@@ -103,6 +103,34 @@ jobs:
             }
           }
           exit 0
+      - name: "Écran bleu : vidage noyau en direct et analyse"
+        if: always()
+        timeout-minutes: 20
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $cdb = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\cdb.exe"
+          Write-Host "cdb.exe présent sur le runner : $(Test-Path $cdb)"
+          $dest = 'C:\livedump'
+          New-Item -ItemType Directory $dest -Force | Out-Null
+          try {
+            $ss = Get-StorageSubSystem | Select-Object -First 1
+            $j = Start-Job { param($n, $d) Get-StorageSubSystem -FriendlyName $n | Get-StorageDiagnosticInfo -DestinationPath $d -IncludeLiveDump -ExcludeOperationalLog -ExcludeDiagnosticLog } -ArgumentList $ss.FriendlyName, $dest
+            Wait-Job $j -Timeout 600 | Out-Null
+            Receive-Job $j -ErrorAction SilentlyContinue | Out-Null
+          } catch { Write-Host "Vidage en direct impossible : $($_.Exception.Message)" }
+          $dmp = @(Get-ChildItem $dest, "$env:SystemRoot\LiveKernelReports" -Recurse -Filter *.dmp -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending) | Select-Object -First 1
+          if (-not $dmp) { Write-Host "::warning::Aucun vidage en direct produit"; exit 0 }
+          Write-Host ("Vidage : {0} ({1:n0} Mo)" -f $dmp.FullName, ($dmp.Length / 1MB))
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          $out = & usb\mitsabo.exe run get_crash_dumps "path=$($dmp.FullName)" 2>&1
+          Write-Host ("get_crash_dumps code {0}  {1:n1} s" -f $LASTEXITCODE, $sw.Elapsed.TotalSeconds)
+          $json = @($out | Where-Object { "$_".StartsWith('{') }) | Select-Object -Last 1
+          if ($json) {
+            $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([string]$json))
+            $b64 -split '(.{1,3000})' | Where-Object { $_ } | ForEach-Object { Write-Host "X64:get_crash_dumps:$_" }
+          }
+          exit 0
       - name: Snapshot JSON (mesures brutes, pour déboguer)
         if: always()
         shell: powershell

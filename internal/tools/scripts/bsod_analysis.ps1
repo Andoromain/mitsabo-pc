@@ -20,7 +20,11 @@ foreach ($d in @("$env:SystemRoot\Minidump")) {
 }
 $full = Get-Item "$env:SystemRoot\MEMORY.DMP" -ErrorAction SilentlyContinue
 $codes = @($events | Where-Object { $_.code } | Group-Object { $_.code } | Sort-Object Count -Descending | ForEach-Object { [ordered]@{ code = $_.Name; name = $names[$_.Name]; count = $_.Count } })
+$cc = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CrashControl' -ErrorAction SilentlyContinue
+$modes = @{ 0 = 'Aucun'; 1 = 'Complet'; 2 = 'Noyau'; 3 = 'Minidump (réduit)'; 7 = 'Automatique' }
 [ordered]@{
+    dump_setting   = $modes[[int]$cc.CrashDumpEnabled]
+    dump_enabled   = ([int]$cc.CrashDumpEnabled -ne 0)
     crashes_90d    = $events.Count
     by_code        = $codes
     crashes        = @($events | Select-Object -First 15)

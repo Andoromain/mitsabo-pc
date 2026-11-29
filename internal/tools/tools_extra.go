@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/Andoromain/mitsabo-pc/internal/bench"
+	"github.com/Andoromain/mitsabo-pc/internal/crashdump"
 	"github.com/Andoromain/mitsabo-pc/internal/foldersize"
 	"github.com/Andoromain/mitsabo-pc/internal/ps"
 	"github.com/Andoromain/mitsabo-pc/internal/smart"
@@ -115,16 +116,21 @@ func smartDetails(ctx context.Context, in map[string]any) (string, error) {
 	return string(b), nil
 }
 
-// usbDir renvoie le dossier des rapports de ce PC sur la clé.
-func usbReportDir() string {
-	exe, err := os.Executable()
-	base := "."
-	if err == nil {
-		base = filepath.Dir(exe)
-	}
+// usbBase renvoie le dossier de Mitsabo PC (la clé USB).
+func usbBase() string {
 	if h := os.Getenv("MITSABO_HOME"); h != "" {
-		base = h
+		return h
 	}
+	exe, err := os.Executable()
+	if err != nil {
+		return "."
+	}
+	return filepath.Dir(exe)
+}
+
+// usbReportDir renvoie le dossier des rapports de ce PC sur la clé.
+func usbReportDir() string {
+	base := usbBase()
 	host, _ := os.Hostname()
 	d := filepath.Join(base, "rapports", host)
 	_ = os.MkdirAll(d, 0o755)
@@ -155,6 +161,13 @@ func init() {
 		Description: "Lecture seule : état d'activation de Windows (et Office), canal de licence (OEM, Retail, Volume), fin de période de grâce, présence d'une clé OEM dans le BIOS."})
 	register(&Tool{Name: "get_bsod_analysis", Label: "Écrans bleus", Kind: Read, script: "bsod_analysis.ps1",
 		Description: "Écrans bleus des 90 derniers jours : codes d'arrêt (BugCheck) avec leur signification et cause probable, fichiers minidump présents."})
+	register(&Tool{Name: "get_crash_dumps", Label: "Analyse des minidumps", Kind: Read, Timeout: 20 * time.Minute, native: crashDumps,
+		Description: "Analyse les fichiers de vidage des écrans bleus (C:\\Windows\\Minidump, MEMORY.DMP) façon BlueScreenView : code d'arrêt, explication, pilote probablement en cause (adresse fautive ou pile d'appels), pilotes présents dans la pile. Si le débogueur Microsoft cdb.exe est présent (clé tools\\debuggers ou Windows Kits), ajoute l'analyse « !analyze -v » (module et version exacts, symboles téléchargés depuis Microsoft).",
+		Schema: obj(map[string]any{
+			"deep": map[string]any{"type": "boolean", "description": "Analyse approfondie avec cdb.exe si disponible (défaut : oui, 3 vidages les plus récents)"},
+			"max":  integer("Nombre maximal de vidages lus (défaut 10)"),
+			"path": str("Dossier ou fichier .dmp à analyser à la place de C:\\Windows\\Minidump"),
+		})})
 	register(&Tool{Name: "get_security_audit", Label: "Audit de sécurité", Kind: Read, script: "security_audit.ps1", Timeout: 2 * time.Minute,
 		Description: "Indices de logiciels indésirables : tâches planifiées tierces suspectes (scripts encodés, AppData, mshta…), entrées du fichier hosts, extensions de Chrome, Edge et Firefox."})
 	register(&Tool{Name: "get_pending_updates", Label: "Mises à jour en attente", Kind: Read, script: "pending_updates.ps1", Timeout: 6 * time.Minute,
@@ -216,6 +229,8 @@ func init() {
 			out, err := ps.RunNative(ctx, 30*time.Second, "bcdedit.exe", "/bootsequence", "{memdiag}")
 			return result(err == nil, ps.Tail(out, 3)+"\nLe test se lancera au prochain redémarrage.", err), nil
 		}})
+	register(&Tool{Name: "enable_minidumps", Label: "Activer les vidages mémoire", Kind: Action, script: "enable_minidumps.ps1",
+		Description: "Si l'enregistrement des vidages mémoire est désactivé, le règle sur « Automatique » pour que le prochain écran bleu laisse un fichier analysable. Ne change rien s'il est déjà actif."})
 	register(&Tool{Name: "defender_update", Label: "Mettre à jour Defender", Kind: Action, script: "defender_update.ps1", Timeout: 10 * time.Minute,
 		Description: "Met à jour les signatures de Microsoft Defender."})
 	register(&Tool{Name: "defender_scan", Label: "Analyse antivirus Defender", Kind: Action, script: "defender_scan.ps1", Timeout: 4 * time.Hour,
@@ -244,4 +259,100 @@ func init() {
 	DiagnosticSet = append(DiagnosticSet,
 		"get_smart_details", "get_memory_info", "get_temperatures", "get_battery",
 		"get_drivers", "get_license_status", "get_bsod_analysis", "get_security_audit")
+	// L'analyse des minidumps (sans cdb, rapide) fait partie du diagnostic.
+	DiagnosticSet = append(DiagnosticSet, "get_crash_dumps_quick")
+	register(&Tool{Name: "get_crash_dumps_quick", Label: "Minidumps (lecture rapide)", Kind: Read, Timeout: 2 * time.Minute,
+		Description: "Comme get_crash_dumps mais sans le débogueur : code d'arrêt et pilote probable des 10 derniers vidages.",
+		native: func(ctx context.Context, in map[string]any) (string, error) {
+			return crashDumps(ctx, map[string]any{"deep": false, "max": float64(10)})
+		}})
 }
+
+func crashDumps(ctx context.Context, in map[string]any) (string, error) {
+	root := os.Getenv("SystemRoot")
+	if root == "" {
+		root = `C:\Windows`
+	}
+	var files []string
+	if p := getString(in, "path"); p != "" {
+		if st, err := os.Stat(p); err == nil && !st.IsDir() {
+			files = []string{p}
+		} else {
+			files, _ = filepath.Glob(filepath.Join(p, "*.dmp"))
+		}
+	} else {
+		files, _ = filepath.Glob(filepath.Join(root, "Minidump", "*.dmp"))
+		if _, err := os.Stat(filepath.Join(root, "MEMORY.DMP")); err == nil {
+			files = append(files, filepath.Join(root, "MEMORY.DMP"))
+		}
+	}
+	// Plus récents d'abord.
+	type fi struct {
+		path string
+		mod  time.Time
+	}
+	var list []fi
+	for _, f := range files {
+		if st, err := os.Stat(f); err == nil {
+			list = append(list, fi{f, st.ModTime()})
+		}
+	}
+	for i := 1; i < len(list); i++ {
+		for j := i; j > 0 && list[j].mod.After(list[j-1].mod); j-- {
+			list[j], list[j-1] = list[j-1], list[j]
+		}
+	}
+	max, ok := getInt(in, "max")
+	if !ok || max <= 0 {
+		max = 10
+	}
+	if len(list) > max {
+		list = list[:max]
+	}
+	deep := true
+	if v, ok := in["deep"].(bool); ok {
+		deep = v
+	}
+	cdb := crashdump.FindCDB(usbBase())
+	type entry struct {
+		*crashdump.Dump
+		Error string          `json:"error,omitempty"`
+		Deep  *crashdump.Deep `json:"deep,omitempty"`
+	}
+	var out []entry
+	culprits := map[string]int{}
+	for i, item := range list {
+		f := item.path
+		d, err := crashdump.ParseFile(f)
+		e := entry{Dump: d}
+		if err != nil {
+			e = entry{Dump: &crashdump.Dump{File: f, Date: f2(item.mod)}, Error: err.Error()}
+		}
+		if deep && cdb != "" && i < 3 && ctx.Err() == nil {
+			r := crashdump.Analyze(ctx, cdb, f, filepath.Join(usbBase(), "tools", "symbols"), 5*time.Minute)
+			e.Deep = &r
+		}
+		name := ""
+		if e.Deep != nil && e.Deep.Image != "" {
+			name = e.Deep.Image
+		} else if e.Dump != nil {
+			name = e.Dump.Culprit
+		}
+		if name != "" {
+			culprits[name]++
+		}
+		out = append(out, e)
+	}
+	b, _ := json.Marshal(map[string]any{
+		"count":        len(out),
+		"dumps":        out,
+		"top_culprits": culprits,
+		"cdb":          map[string]any{"available": cdb != "", "path": cdb},
+		"note": "Pilote « probable » : déduit de l'adresse fautive ou de la pile d'appels, comme BlueScreenView. " +
+			"Pour l'analyse exacte, placer cdb.exe (Debugging Tools for Windows, Windows SDK) dans tools\\debuggers\\x64 sur la clé ; " +
+			"les symboles sont téléchargés depuis Microsoft (Internet requis) et gardés dans tools\\symbols.",
+	})
+	return string(b), nil
+}
+
+func f2(t time.Time) string { return t.Format("2006-01-02T15:04:05") }
