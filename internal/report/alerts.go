@@ -1,6 +1,8 @@
 package report
 
 import (
+	"github.com/Andoromain/mitsabo-pc/internal/crashdump"
+
 	"encoding/json"
 	"fmt"
 	"sort"
@@ -334,7 +336,7 @@ func Analyze(latest map[string]string) ([]Alert, Metrics) {
 		if top, ok := c["top_culprits"].(map[string]any); ok && len(top) > 0 {
 			best, n := "", 0.0
 			for k, v := range top {
-				if f, ok := num(v); ok && f > n && !strings.EqualFold(k, "ntoskrnl.exe") {
+				if f, ok := num(v); ok && f > n && !crashdump.IsCore(k) {
 					best, n = k, f
 				}
 			}

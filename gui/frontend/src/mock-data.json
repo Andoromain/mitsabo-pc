@@ -10,6 +10,8 @@
    "note": "Journal Diagnostics-Performance absent, désactivé ou vide sur ce PC : pas de mesure du démarrage disponible."
   },
   "get_bsod_analysis": {
+   "dump_setting": "Automatique",
+   "dump_enabled": true,
    "crashes_90d": 0,
    "by_code": [],
    "crashes": [],
@@ -108,7 +110,7 @@
      "id": 7000,
      "log": "System",
      "count": 2,
-     "last": "2026-11-29T16:37:46",
+     "last": "2026-11-29T16:57:12",
      "message": "The Microsoft Edge Update Service (edgeupdate) service failed to start due to the following error: The system cannot find the file specified."
     },
     {
@@ -116,7 +118,7 @@
      "id": 16398,
      "log": "Application",
      "count": 2,
-     "last": "2026-11-29T16:35:57",
+     "last": "2026-11-29T16:55:24",
      "message": "Error occured during grace period 0x80070490 at No grace timer found."
     },
     {
@@ -132,7 +134,7 @@
      "id": 51,
      "log": "System",
      "count": 1,
-     "last": "2026-11-29T16:35:35",
+     "last": "2026-11-29T16:55:02",
      "message": "Failed NetVsc VF association with VfSerialNumber (1) FailureReason (Unknown.) Status (The object was not found.)"
     },
     {
@@ -140,7 +142,7 @@
      "id": 46,
      "log": "System",
      "count": 1,
-     "last": "2026-11-29T16:35:27",
+     "last": "2026-11-29T16:54:52",
      "message": "Crash dump initialization failed!"
     }
    ],
@@ -247,32 +249,32 @@
   "get_network_info": {
    "adapters": [
     {
+     "name": "Ethernet 5",
+     "description": "Mellanox ConnectX-4 Lx Virtual Ethernet Adapter",
+     "speed": "50 Gbps",
+     "media": "802.3",
+     "mac": "E4-FA-DE-1A-72-2A"
+    },
+    {
      "name": "Ethernet 4",
      "description": "Microsoft Hyper-V Network Adapter #4",
      "speed": "50 Gbps",
      "media": "802.3",
-     "mac": "70-A8-A5-9D-08-41"
+     "mac": "E4-FA-DE-1A-72-2A"
     },
     {
      "name": "vEthernet (nat)",
      "description": "Hyper-V Virtual Ethernet Adapter",
      "speed": "10 Gbps",
      "media": "802.3",
-     "mac": "00-15-5D-0C-C0-79"
-    },
-    {
-     "name": "Ethernet 5",
-     "description": "Mellanox ConnectX-4 Lx Virtual Ethernet Adapter",
-     "speed": "50 Gbps",
-     "media": "802.3",
-     "mac": "70-A8-A5-9D-08-41"
+     "mac": "00-15-5D-83-DB-78"
     }
    ],
    "ip_config": [
     {
      "interface": "Ethernet 4",
      "ipv4": [
-      "10.1.0.109"
+      "10.1.0.28"
      ],
      "gateway": [
       "10.1.0.1"
@@ -296,7 +298,7 @@
    ],
    "dns_resolve": {
     "ok": true,
-    "ms": 35
+    "ms": 26
    },
    "proxy_enabled": false,
    "proxy_server": null
@@ -337,9 +339,9 @@
   "get_security_audit": {
    "suspicious_tasks": [],
    "hosts_entries": [
-    "10.1.0.109 runnervmop6rv.gqycc2zpl1wenkeeoydy3zbfbh.dx.internal.cloudapp.net runnervmop6rv"
+    "10.1.0.28 runnervmop6rv.pcrdjttius1end2soduquae4qh.phxx.internal.cloudapp.net runnervmop6rv"
    ],
-   "hosts_modified": "2026-11-29T16:36:55",
+   "hosts_modified": "2026-11-29T16:56:26",
    "browser_extensions": [],
    "note": "Indices à vérifier, pas une détection antivirus. Une tâche signalée peut être légitime."
   },
@@ -445,15 +447,15 @@
    "cpu": "AMD EPYC 7763 64-Core Processor",
    "cores": 1,
    "threads": 2,
-   "cpu_load_pct": 7,
+   "cpu_load_pct": 13,
    "gpu": [
     "Microsoft Hyper-V Video"
    ],
    "ram_total_gb": 8,
    "ram_free_gb": 5.4,
-   "ram_used_pct": 33,
+   "ram_used_pct": 32,
    "uptime_hours": 0.1,
-   "last_boot": "2026-11-29T16:35:27",
+   "last_boot": "2026-11-29T16:54:51",
    "is_admin": true
   },
   "get_temperatures": {
@@ -465,64 +467,48 @@
   "get_top_processes": {
    "by_cpu": [
     {
-     "name": "svchost#40",
-     "pid": 3084,
+     "name": "svchost#38",
+     "pid": 2500,
      "cpu_pct": 0,
      "ram_mb": 2,
      "io_kbps": 0,
      "path": "C:\\Windows\\system32\\svchost.exe"
+    },
+    {
+     "name": "svchost#37",
+     "pid": 2264,
+     "cpu_pct": 0,
+     "ram_mb": 1,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\System32\\svchost.exe"
+    },
+    {
+     "name": "svchost#40",
+     "pid": 3144,
+     "cpu_pct": 0,
+     "ram_mb": 2,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\System32\\svchost.exe"
     },
     {
      "name": "svchost#39",
-     "pid": 3048,
+     "pid": 912,
      "cpu_pct": 0,
      "ram_mb": 2,
      "io_kbps": 0,
      "path": "C:\\Windows\\system32\\svchost.exe"
     },
     {
-     "name": "svchost#42",
-     "pid": 3352,
-     "cpu_pct": 0,
-     "ram_mb": 1,
-     "io_kbps": 0,
-     "path": "C:\\Windows\\System32\\svchost.exe"
-    },
-    {
-     "name": "svchost#41",
-     "pid": 3148,
-     "cpu_pct": 0,
-     "ram_mb": 2,
-     "io_kbps": 0,
-     "path": "C:\\Windows\\System32\\svchost.exe"
-    },
-    {
-     "name": "svchost#38",
-     "pid": 3036,
-     "cpu_pct": 0,
-     "ram_mb": 1,
-     "io_kbps": 0,
-     "path": "C:\\Windows\\System32\\svchost.exe"
-    },
-    {
-     "name": "svchost#35",
-     "pid": 2920,
+     "name": "svchost#34",
+     "pid": 2884,
      "cpu_pct": 0,
      "ram_mb": 9,
      "io_kbps": 0,
      "path": "C:\\Windows\\system32\\svchost.exe"
     },
     {
-     "name": "svchost#34",
-     "pid": 2828,
-     "cpu_pct": 0,
-     "ram_mb": 1,
-     "io_kbps": 0,
-     "path": "C:\\Windows\\system32\\svchost.exe"
-    },
-    {
-     "name": "svchost#37",
-     "pid": 2972,
+     "name": "svchost#33",
+     "pid": 2836,
      "cpu_pct": 0,
      "ram_mb": 1,
      "io_kbps": 0,
@@ -530,39 +516,23 @@
     },
     {
      "name": "svchost#36",
-     "pid": 2960,
+     "pid": 3016,
      "cpu_pct": 0,
      "ram_mb": 2,
      "io_kbps": 0,
      "path": "C:\\Windows\\System32\\svchost.exe"
     },
     {
-     "name": "svchost#49",
-     "pid": 3632,
+     "name": "svchost#35",
+     "pid": 2928,
      "cpu_pct": 0,
      "ram_mb": 1,
      "io_kbps": 0,
      "path": "C:\\Windows\\system32\\svchost.exe"
     },
     {
-     "name": "svchost#48",
-     "pid": 3608,
-     "cpu_pct": 0,
-     "ram_mb": 3,
-     "io_kbps": 0,
-     "path": "C:\\Windows\\system32\\svchost.exe"
-    },
-    {
-     "name": "svchost#51",
-     "pid": 3800,
-     "cpu_pct": 0,
-     "ram_mb": 1,
-     "io_kbps": 0,
-     "path": "C:\\Windows\\System32\\svchost.exe"
-    },
-    {
-     "name": "svchost#50",
-     "pid": 3640,
+     "name": "svchost#41",
+     "pid": 3292,
      "cpu_pct": 0,
      "ram_mb": 1,
      "io_kbps": 0,
@@ -570,17 +540,49 @@
     },
     {
      "name": "svchost#47",
-     "pid": 3548,
+     "pid": 3560,
+     "cpu_pct": 0,
+     "ram_mb": 3,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\svchost.exe"
+    },
+    {
+     "name": "svchost#46",
+     "pid": 3540,
      "cpu_pct": 0,
      "ram_mb": 2,
      "io_kbps": 0,
      "path": "C:\\Windows\\System32\\svchost.exe"
     },
     {
-     "name": "svchost#44",
-     "pid": 3384,
+     "name": "svchost#49",
+     "pid": 3648,
+     "cpu_pct": 0,
+     "ram_mb": 1,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\System32\\svchost.exe"
+    },
+    {
+     "name": "svchost#48",
+     "pid": 3604,
+     "cpu_pct": 0,
+     "ram_mb": 1,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\svchost.exe"
+    },
+    {
+     "name": "svchost#43",
+     "pid": 3352,
      "cpu_pct": 0,
      "ram_mb": 10,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\svchost.exe"
+    },
+    {
+     "name": "svchost#42",
+     "pid": 3340,
+     "cpu_pct": 0,
+     "ram_mb": 3,
      "io_kbps": 0,
      "path": "C:\\Windows\\system32\\svchost.exe"
     }
@@ -588,7 +590,7 @@
    "by_ram": [
     {
      "name": "MsMpEng",
-     "pid": 3940,
+     "pid": 3872,
      "cpu_pct": 0,
      "ram_mb": 129,
      "io_kbps": 0,
@@ -596,31 +598,31 @@
     },
     {
      "name": "powershell",
-     "pid": 3000,
+     "pid": 6668,
      "cpu_pct": 0,
      "ram_mb": 46,
      "io_kbps": 0,
      "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
     },
     {
-     "name": "WmiPrvSE#1",
-     "pid": 5992,
+     "name": "WmiPrvSE",
+     "pid": 5968,
      "cpu_pct": 0,
-     "ram_mb": 45,
+     "ram_mb": 46,
      "io_kbps": 0,
      "path": "C:\\Windows\\system32\\wbem\\wmiprvse.exe"
     },
     {
      "name": "Runner.Worker",
-     "pid": 5736,
+     "pid": 2808,
      "cpu_pct": 0,
      "ram_mb": 38,
-     "io_kbps": 0,
+     "io_kbps": 1,
      "path": "C:\\actions-runner\\cached\\2.338.2\\bin\\Runner.Worker.exe"
     },
     {
      "name": "WaAppAgent",
-     "pid": 3588,
+     "pid": 3596,
      "cpu_pct": 0,
      "ram_mb": 37,
      "io_kbps": 0,
@@ -628,19 +630,11 @@
     },
     {
      "name": "StartMenuExperienceHost",
-     "pid": 7588,
+     "pid": 7464,
      "cpu_pct": 0,
-     "ram_mb": 34,
+     "ram_mb": 33,
      "io_kbps": 0,
      "path": "C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe"
-    },
-    {
-     "name": "explorer",
-     "pid": 5764,
-     "cpu_pct": 0,
-     "ram_mb": 31,
-     "io_kbps": 0,
-     "path": "C:\\Windows\\Explorer.EXE"
     },
     {
      "name": "Secure System",
@@ -652,39 +646,55 @@
     },
     {
      "name": "SearchHost",
-     "pid": 7608,
+     "pid": 7492,
      "cpu_pct": 0,
      "ram_mb": 30,
      "io_kbps": 0,
      "path": "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchHost.exe"
     },
     {
+     "name": "explorer",
+     "pid": 6332,
+     "cpu_pct": 0,
+     "ram_mb": 29,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\Explorer.EXE"
+    },
+    {
      "name": "dwm",
-     "pid": 6636,
+     "pid": 6504,
      "cpu_pct": 0,
      "ram_mb": 28,
      "io_kbps": 0,
      "path": "C:\\Windows\\system32\\dwm.exe"
     },
     {
-     "name": "svchost#57",
-     "pid": 4840,
-     "cpu_pct": 0,
-     "ram_mb": 26,
-     "io_kbps": 0,
-     "path": null
-    },
-    {
      "name": "WindowsAzureGuestAgent",
-     "pid": 3916,
+     "pid": 3912,
      "cpu_pct": 0,
      "ram_mb": 24,
      "io_kbps": 0,
      "path": "C:\\WindowsAzure\\GuestAgent_2.7.41491.1243_2026-11-23_210315\\WindowsAzureGuestAgent.exe"
     },
     {
+     "name": "svchost#56",
+     "pid": 4792,
+     "cpu_pct": 0,
+     "ram_mb": 20,
+     "io_kbps": 0,
+     "path": null
+    },
+    {
+     "name": "Registry",
+     "pid": 112,
+     "cpu_pct": 0,
+     "ram_mb": 18,
+     "io_kbps": 0,
+     "path": null
+    },
+    {
      "name": "Runner.Listener",
-     "pid": 5620,
+     "pid": 5464,
      "cpu_pct": 0,
      "ram_mb": 18,
      "io_kbps": 0,
@@ -694,62 +704,54 @@
      "name": "svchost#24",
      "pid": 2388,
      "cpu_pct": 0,
-     "ram_mb": 17,
+     "ram_mb": 18,
      "io_kbps": 0,
      "path": "C:\\Windows\\System32\\svchost.exe"
-    },
-    {
-     "name": "provjobd.exe1295537276",
-     "pid": 1692,
-     "cpu_pct": 0,
-     "ram_mb": 17,
-     "io_kbps": 0,
-     "path": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\provjobd.exe1295537276"
     }
    ],
    "by_io": [
     {
-     "name": "System",
-     "pid": 4,
+     "name": "Runner.Worker",
+     "pid": 2808,
      "cpu_pct": 0,
-     "ram_mb": 0,
+     "ram_mb": 38,
      "io_kbps": 1,
-     "path": null
+     "path": "C:\\actions-runner\\cached\\2.338.2\\bin\\Runner.Worker.exe"
     },
     {
      "name": "svchost#40",
-     "pid": 3084,
+     "pid": 3144,
      "cpu_pct": 0,
      "ram_mb": 2,
      "io_kbps": 0,
-     "path": "C:\\Windows\\system32\\svchost.exe"
+     "path": "C:\\Windows\\System32\\svchost.exe"
     },
     {
      "name": "svchost#39",
-     "pid": 3048,
+     "pid": 912,
      "cpu_pct": 0,
      "ram_mb": 2,
      "io_kbps": 0,
      "path": "C:\\Windows\\system32\\svchost.exe"
     },
     {
-     "name": "svchost#42",
-     "pid": 3352,
+     "name": "svchost#34",
+     "pid": 2884,
+     "cpu_pct": 0,
+     "ram_mb": 9,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\svchost.exe"
+    },
+    {
+     "name": "svchost#41",
+     "pid": 3292,
      "cpu_pct": 0,
      "ram_mb": 1,
      "io_kbps": 0,
      "path": "C:\\Windows\\System32\\svchost.exe"
-    },
-    {
-     "name": "svchost#41",
-     "pid": 3148,
-     "cpu_pct": 0,
-     "ram_mb": 2,
-     "io_kbps": 0,
-     "path": "C:\\Windows\\System32\\svchost.exe"
     }
    ],
-   "process_count": 145
+   "process_count": 142
   },
   "get_updates_security": {
    "last_update_date": "2026-11-12",
@@ -782,7 +784,7 @@
   }
  },
  "snapshot": {
-  "date": "2026-11-29T16:38:32.1635858Z",
+  "date": "2026-11-29T17:00:54.4916667Z",
   "machine": "runnervmop6rv",
   "mode": "Diagnostic rapide",
   "alerts": [
@@ -806,7 +808,7 @@
    }
   ],
   "metrics": {
-   "ram_used_pct": 33,
+   "ram_used_pct": 32,
    "system_free_gb": 29.2,
    "startup_enabled": 3,
    "errors_7d": 10,
@@ -1749,6 +1751,162 @@
     ],
     "source": "ATA SMART"
    }
-  ]
+  ],
+  "crash": {
+   "count": 2,
+   "dumps": [
+    {
+     "file": "C:\\Windows\\Minidump\\EXEMPLE-112926-12345-01.dmp",
+     "date": "2026-11-27T21:14:05",
+     "size_kb": 64,
+     "type": "minidump",
+     "code": "0x000000D1",
+     "name": "DRIVER_IRQL_NOT_LESS_OR_EQUAL",
+     "meaning": "Un pilote a accédé à une mémoire invalide (très souvent réseau, Wi-Fi, USB ou graphique).",
+     "advice": "Mettre à jour le pilote en cause depuis le site du fabricant du PC.",
+     "suspect": "pilote",
+     "params": [
+      "0x0000000000000010",
+      "0x0000000000000002",
+      "0x0000000000000000",
+      "0xFFFFF80020001234"
+     ],
+     "processors": 8,
+     "os_build": "19045",
+     "culprit": "rtwlane.sys",
+     "culprit_how": "adresse du paramètre 4",
+     "stack_drivers": [
+      "ntoskrnl.exe",
+      "ndis.sys",
+      "tcpip.sys",
+      "rtwlane.sys"
+     ],
+     "driver_count": 6
+    },
+    {
+     "file": "C:\\livedump\\mini.dmp",
+     "date": "2026-11-29T17:03:08",
+     "size_kb": 367,
+     "type": "minidump",
+     "code": "0x00000000",
+     "name": "AUCUN (vidage pris en direct)",
+     "meaning": "Fichier créé pendant que Windows fonctionnait (outil de diagnostic), pas un plantage.",
+     "advice": "Aucune action.",
+     "suspect": "aucun",
+     "params": [
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000"
+     ],
+     "processors": 2,
+     "os_build": "26100",
+     "culprit": "ntoskrnl.exe",
+     "culprit_how": "seul le noyau apparaît dans la pile : cause souvent matérielle (RAM, disque) ou pilote non identifiable",
+     "stack_drivers": [
+      "ntoskrnl.exe"
+     ],
+     "driver_count": 257
+    }
+   ],
+   "top_culprits": {
+    "rtwlane.sys": 1,
+    "ntoskrnl.exe": 1
+   },
+   "cdb": {
+    "available": true,
+    "path": "C:\\Program Files (x86)\\Windows Kits\\10\\Debuggers\\x64\\cdb.exe"
+   },
+   "note": "Pilote « probable » : déduit de l'adresse fautive ou de la pile d'appels, comme BlueScreenView. Pour l'analyse exacte, placer cdb.exe (Debugging Tools for Windows, Windows SDK) dans tools\\debuggers\\x64 sur la clé ; les symboles sont téléchargés depuis Microsoft (Internet requis) et gardés dans tools\\symbols."
+  },
+  "crash_deep": {
+   "count": 2,
+   "dumps": [
+    {
+     "file": "C:\\Windows\\Minidump\\EXEMPLE-112926-12345-01.dmp",
+     "date": "2026-11-27T21:14:05",
+     "size_kb": 64,
+     "type": "minidump",
+     "code": "0x000000D1",
+     "name": "DRIVER_IRQL_NOT_LESS_OR_EQUAL",
+     "meaning": "Un pilote a accédé à une mémoire invalide (très souvent réseau, Wi-Fi, USB ou graphique).",
+     "advice": "Mettre à jour le pilote en cause depuis le site du fabricant du PC.",
+     "suspect": "pilote",
+     "params": [
+      "0x0000000000000010",
+      "0x0000000000000002",
+      "0x0000000000000000",
+      "0xFFFFF80020001234"
+     ],
+     "processors": 8,
+     "os_build": "19045",
+     "culprit": "rtwlane.sys",
+     "culprit_how": "adresse du paramètre 4",
+     "stack_drivers": [
+      "ntoskrnl.exe",
+      "ndis.sys",
+      "tcpip.sys",
+      "rtwlane.sys"
+     ],
+     "driver_count": 6
+    },
+    {
+     "file": "C:\\livedump\\mini.dmp",
+     "date": "2026-11-29T17:03:08",
+     "size_kb": 367,
+     "type": "minidump",
+     "code": "0x00000000",
+     "name": "AUCUN (vidage pris en direct)",
+     "meaning": "Fichier créé pendant que Windows fonctionnait (outil de diagnostic), pas un plantage.",
+     "advice": "Aucune action.",
+     "suspect": "aucun",
+     "params": [
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000"
+     ],
+     "processors": 2,
+     "os_build": "26100",
+     "culprit": "ntoskrnl.exe",
+     "culprit_how": "seul le noyau apparaît dans la pile : cause souvent matérielle (RAM, disque) ou pilote non identifiable",
+     "stack_drivers": [
+      "ntoskrnl.exe"
+     ],
+     "driver_count": 257,
+     "deep": {
+      "module": "nt",
+      "image": "ntkrnlmp.exe",
+      "version": "10.0.26100.33828",
+      "process": "livekd64.exe",
+      "symbol": "nt!IopLiveDumpCollectPages+d9",
+      "bucket": "LKD_0x0_nt!IopLiveDumpCollectPages",
+      "code": "0",
+      "stack": [
+       "nt!IopLiveDumpCollectPages+0xd9",
+       "nt!IopLiveDumpEndMirroringCallback+0x55",
+       "nt!MmDuplicateMemory+0x2e7",
+       "nt!IopLiveDumpCapture+0x86",
+       "nt!IopLiveDumpCaptureMemoryPages+0x50",
+       "nt!IoCaptureLiveDump+0x428",
+       "nt!DbgkCaptureLiveKernelDump+0x336",
+       "nt!NtSystemDebugControl+0xe1497",
+       "nt!KiSystemServiceCopyEnd+0x25",
+       "0x00007ffc`5de25c44"
+      ],
+      "duration_s": 5.7
+     }
+    }
+   ],
+   "top_culprits": {
+    "rtwlane.sys": 1,
+    "ntkrnlmp.exe": 1
+   },
+   "cdb": {
+    "available": true,
+    "path": "C:\\Program Files (x86)\\Windows Kits\\10\\Debuggers\\x64\\cdb.exe"
+   },
+   "note": "Pilote « probable » : déduit de l'adresse fautive ou de la pile d'appels, comme BlueScreenView. Pour l'analyse exacte, placer cdb.exe (Debugging Tools for Windows, Windows SDK) dans tools\\debuggers\\x64 sur la clé ; les symboles sont téléchargés depuis Microsoft (Internet requis) et gardés dans tools\\symbols."
+  }
  }
 }

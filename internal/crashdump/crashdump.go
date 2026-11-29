@@ -60,6 +60,9 @@ const (
 	triageDriverListOff = 0x30
 )
 
+// IsCore indique si un module fait partie du noyau Windows (pas un pilote tiers).
+func IsCore(name string) bool { return coreModules[strings.ToLower(name)] }
+
 // Modules du noyau ignorés pour désigner un coupable.
 var coreModules = map[string]bool{
 	"ntoskrnl.exe": true, "ntkrnlmp.exe": true, "ntkrnlpa.exe": true, "ntkrpamp.exe": true,

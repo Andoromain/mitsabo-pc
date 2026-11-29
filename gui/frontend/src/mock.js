@@ -42,6 +42,8 @@ raw.get_installed_programs ||= { count: 0, programs: [] }
 // sans SMART) : ils montrent l'affichage d'un SSD NVMe et d'un HDD réels.
 if (raw.get_smart_details && data.examples?.smart) raw.get_smart_details.disks.push(...data.examples.smart)
 // Vidages d'EXEMPLE (aucun écran bleu sur le runner de la CI).
+// Le 1er vidage est un EXEMPLE ; le 2e est un vrai minidump produit sur le
+// runner Windows (vidage en direct), analysé par Mitsabo et par cdb.
 if (data.examples?.crash) {
   raw.get_crash_dumps_quick = data.examples.crash
   raw.get_crash_dumps = data.examples.crash_deep || data.examples.crash

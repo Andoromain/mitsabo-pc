@@ -21,7 +21,7 @@
           </div>
         </CardTitle>
 
-        <v-alert v-if="bsod && !bsod.dump_enabled" type="warning" variant="tonal" class="mx-4 mb-4" icon="mdi-content-save-off">
+        <v-alert v-if="bsod && bsod.dump_enabled === false" type="warning" variant="tonal" class="mx-4 mb-4" icon="mdi-content-save-off">
           L'enregistrement des vidages mémoire est désactivé : le prochain écran bleu ne laissera aucun fichier à analyser.
           <template #append>
             <v-btn color="warning" variant="flat" :loading="store.loading.enable_minidumps" @click="enableDumps">Activer</v-btn>
@@ -48,7 +48,8 @@
                   <div v-if="culprit(d)" class="mb-3">
                     <div class="text-subtitle-2">Pilote en cause</div>
                     <div class="text-h6">{{ culprit(d) }}</div>
-                    <div class="text-caption text-medium-emphasis">{{ d.deep?.image ? 'Désigné par le débogueur Microsoft (!analyze -v)' + (d.deep.version ? ' · version ' + d.deep.version : '') : 'Probable : ' + d.culprit_how }}</div>
+                    <div class="text-caption text-medium-emphasis">{{ d.deep?.image ? 'Désigné par le débogueur Microsoft (!analyze -v) : ' + d.deep.image + (d.deep.version ? ' · version ' + d.deep.version : '') : 'Probable : ' + d.culprit_how }}</div>
+                    <div v-if="culprit(d) === 'Noyau Windows'" class="text-body-2 mt-1">Aucun pilote tiers identifié : la cause est souvent matérielle (RAM, disque, surchauffe) ou le vidage n'est pas un plantage.</div>
                   </div>
                   <div v-if="d.stack_drivers?.length">
                     <div class="text-subtitle-2 mb-1">Pilotes présents dans la pile d'appels</div>
@@ -122,18 +123,23 @@ const info = computed(() => store.results.get_crash_dumps || store.results.get_c
 const dumps = computed(() => info.value?.dumps || [])
 const bsod = computed(() => store.results.get_bsod_analysis)
 const codes = computed(() => bsod.value?.by_code || [])
-const culprit = (d) => d.deep?.image || d.culprit || ''
+const CORE = ['ntoskrnl.exe', 'ntkrnlmp.exe', 'ntkrnlpa.exe', 'ntkrpamp.exe', 'hal.dll', 'halmacpi.dll', 'kdcom.dll', 'pshed.dll', 'werkernel.sys']
+const isCore = (n) => CORE.includes((n || '').toLowerCase())
+const culprit = (d) => {
+  const n = d.deep?.image || d.culprit || ''
+  return isCore(n) ? 'Noyau Windows' : n
+}
 
 const top = computed(() => {
   const t = info.value?.top_culprits || {}
-  const e = Object.entries(t).filter(([k]) => k.toLowerCase() !== 'ntoskrnl.exe').sort((a, b) => b[1] - a[1])[0]
+  const e = Object.entries(t).filter(([k]) => !isCore(k)).sort((a, b) => b[1] - a[1])[0]
   return e ? `${e[0]} (${e[1]})` : '—'
 })
 const kpis = computed(() => [
   { label: 'Écrans bleus (90 jours)', value: bsod.value ? bsod.value.crashes_90d : '—', icon: 'mdi-monitor-off', color: bsod.value?.crashes_90d ? 'error' : 'success' },
   { label: 'Fichiers de vidage', value: info.value ? info.value.count : '—', icon: 'mdi-file-alert-outline', color: 'warning' },
   { label: 'Pilote le plus souvent en cause', value: top.value, icon: 'mdi-puzzle-outline', color: 'secondary' },
-  { label: 'Enregistrement des vidages', value: bsod.value?.dump_setting || '—', icon: 'mdi-content-save-outline', color: bsod.value && !bsod.value.dump_enabled ? 'warning' : 'info' },
+  { label: 'Enregistrement des vidages', value: bsod.value?.dump_setting || '—', icon: 'mdi-content-save-outline', color: bsod.value?.dump_enabled === false ? 'warning' : 'info' },
 ])
 const subtitle = computed(() => (info.value ? `${info.value.count} vidage(s) lu(s), du plus récent au plus ancien` : 'Lecture des minidumps'))
 

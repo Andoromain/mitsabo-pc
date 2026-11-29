@@ -57,6 +57,7 @@ var Codes = map[uint32]Code{
 	0x000001C8: {"MANUALLY_INITIATED_POWER_BUTTON_HOLD", "Le bouton d'alimentation a été maintenu (arrêt forcé).", "Pas un défaut en soi : chercher pourquoi le PC était figé.", "aucun", 0},
 	0x00000144: {"BUGCODE_USB3_DRIVER", "Erreur du pilote USB 3.", "Mettre à jour le pilote USB 3 / chipset.", "pilote", 0},
 	0x0000010E: {"VIDEO_MEMORY_MANAGEMENT_INTERNAL", "Erreur de gestion mémoire graphique.", "Mettre à jour le pilote graphique.", "graphique", 0},
+	0x00000000: {"AUCUN (vidage pris en direct)", "Fichier créé pendant que Windows fonctionnait (outil de diagnostic), pas un plantage.", "Aucune action.", "aucun", 0},
 	0x000000E2: {"MANUALLY_INITIATED_CRASH", "Plantage provoqué volontairement.", "Aucune action.", "aucun", 0},
 }
 
