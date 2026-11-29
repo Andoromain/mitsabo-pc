@@ -61,6 +61,8 @@ func (t *Tool) Run(ctx context.Context, in map[string]any) (string, error) {
 
 var registry = map[string]*Tool{}
 
+var cleanTargets = []string{"user_temp", "windows_temp", "wu_cache", "delivery_opt", "thumbnails", "error_reports", "browser_cache", "minidumps", "recycle_bin"}
+
 func register(t *Tool) {
 	if t.Schema == nil {
 		t.Schema = obj(nil)
@@ -232,14 +234,17 @@ func init() {
 		Description: "Réactive un programme au démarrage précédemment désactivé.",
 		Schema:      startupSchema, validate: startupValidate(true)})
 	register(&Tool{Name: "clean_temp", Label: "Nettoyer les fichiers temporaires", Kind: Action, script: "clean_temp.ps1", Timeout: 10 * time.Minute,
-		Description: "Supprime des fichiers temporaires. Cibles : user_temp, windows_temp, wu_cache (cache de téléchargement Windows Update), recycle_bin (vide la corbeille : fichiers de l'utilisateur, uniquement si le technicien le demande explicitement).",
-		Schema:      obj(map[string]any{"targets": map[string]any{"type": "array", "items": map[string]any{"type": "string", "enum": []string{"user_temp", "windows_temp", "wu_cache", "recycle_bin"}}}}, "targets"),
+		Description: "Supprime des fichiers temporaires et des caches. Cibles : user_temp, windows_temp, wu_cache (téléchargements Windows Update), delivery_opt (optimisation de distribution), thumbnails (cache des miniatures), error_reports (rapports d'erreurs Windows), browser_cache (cache Chrome/Edge/Firefox, pas les mots de passe ni l'historique), minidumps (vidages mémoire : à garder tant qu'un écran bleu n'est pas résolu), recycle_bin (corbeille : fichiers de l'utilisateur, uniquement sur demande explicite).",
+		Schema:      obj(map[string]any{"targets": map[string]any{"type": "array", "items": map[string]any{"type": "string", "enum": cleanTargets}}}, "targets"),
 		validate: func(in map[string]any) error {
 			arr, ok := in["targets"].([]any)
 			if !ok || len(arr) == 0 {
 				return fmt.Errorf("targets doit être une liste non vide")
 			}
-			allowed := map[string]bool{"user_temp": true, "windows_temp": true, "wu_cache": true, "recycle_bin": true}
+			allowed := map[string]bool{}
+			for _, t := range cleanTargets {
+				allowed[t] = true
+			}
 			for _, v := range arr {
 				s, _ := v.(string)
 				if !allowed[s] {

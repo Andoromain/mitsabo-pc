@@ -156,6 +156,7 @@ type ToolResult struct {
 	Label    string  `json:"label"`
 	Status   string  `json:"status"`
 	Error    string  `json:"error,omitempty"`
+	Warning  string  `json:"warning,omitempty"`
 	Data     any     `json:"data"`
 	Duration float64 `json:"duration"`
 }
@@ -167,6 +168,14 @@ func toResult(c session.Call) ToolResult {
 		r.Data = v
 	} else {
 		r.Data = c.Output
+	}
+	// Résultat enveloppé par la session (avertissement du point de restauration).
+	if m, ok := v.(map[string]any); ok {
+		if w, ok := m["warning"].(string); ok {
+			if inner, ok := m["result"]; ok {
+				r.Warning, r.Data, v = w, inner, inner
+			}
+		}
 	}
 	if m, ok := v.(map[string]any); ok && r.Error == "" {
 		if e, ok := m["error"].(string); ok {

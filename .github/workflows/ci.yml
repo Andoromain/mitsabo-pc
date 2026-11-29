@@ -78,6 +78,28 @@ jobs:
           $report = Get-ChildItem usb\rapports\*\*.html -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $report) { Write-Host "::error::Aucun rapport HTML produit"; exit 1 }
           if ($bad.Count -gt 0) { Write-Host "::error::$($bad.Count) outil(s) en échec"; exit 1 }
+      - name: Outils supplémentaires (lecture + test de vitesse)
+        if: always()
+        shell: powershell
+        run: |
+          $runs = @(
+            @{ t = 'get_folder_sizes'; a = @('path=C:\Windows') },
+            @{ t = 'get_installed_programs'; a = @() },
+            @{ t = 'get_pending_updates'; a = @() },
+            @{ t = 'battery_report'; a = @() },
+            @{ t = 'disk_benchmark'; a = @('size_mb=256'); yes = $true }
+          )
+          foreach ($r in $runs) {
+            $sw = [Diagnostics.Stopwatch]::StartNew()
+            if ($r.yes) { $out = 'o' | & usb\mitsabo.exe run $r.t @($r.a) 2>&1 } else { $out = & usb\mitsabo.exe run $r.t @($r.a) 2>&1 }
+            $code = $LASTEXITCODE
+            $json = @($out | Where-Object { "$_".StartsWith('{') }) | Select-Object -Last 1
+            Write-Host ("{0,-24} code {1}  {2:n1} s" -f $r.t, $code, $sw.Elapsed.TotalSeconds)
+            if ($json) {
+              $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([string]$json))
+              $b64 -split '(.{1,3000})' | Where-Object { $_ } | ForEach-Object { Write-Host "X64:$($r.t):$_" }
+            }
+          }
       - name: Snapshot JSON (mesures brutes, pour déboguer)
         if: always()
         shell: powershell

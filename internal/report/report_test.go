@@ -88,3 +88,25 @@ func TestRenderJSONOrderAndEscape(t *testing.T) {
 		t.Error("booléen non traduit")
 	}
 }
+
+func TestAnalyzeExtra(t *testing.T) {
+	latest := map[string]string{
+		"get_smart_details":  `{"disks":[{"model":"WDC WD10","health":"Prudence","reasons":["8 secteurs réalloués"]},{"model":"Samsung 980","health":"Bon","life_remaining_pct":12}]}`,
+		"get_license_status": `{"windows_activated":false,"windows":{"status":"Notification (non activé)"},"oem_key_in_bios":true}`,
+		"get_drivers":        `{"problem_devices":[{"name":"Contrôleur audio"}]}`,
+		"get_bsod_analysis":  `{"crashes_90d":4,"by_code":[{"code":"0x0000001a","name":"MEMORY_MANAGEMENT (RAM ?)","count":4}]}`,
+		"get_battery":        `{"present":true,"health_pct":52}`,
+		"get_security_audit": `{"suspicious_tasks":[{"name":"x"}],"hosts_entries":["1.2.3.4 site"]}`,
+		"get_memory_info":    `{"memory_test_results":[{"errors":true}]}`,
+	}
+	alerts, _ := Analyze(latest)
+	text := ""
+	for _, a := range alerts {
+		text += a.Text + "\n"
+	}
+	for _, w := range []string{"8 secteurs réalloués", "12 % de vie", "pas activé (Notification", "Contrôleur audio", "MEMORY_MANAGEMENT", "52 %", "tâche(s) planifiée(s)", "hosts", "test mémoire"} {
+		if !strings.Contains(text, w) {
+			t.Errorf("manque %q :\n%s", w, text)
+		}
+	}
+}

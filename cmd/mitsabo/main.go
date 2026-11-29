@@ -45,6 +45,8 @@ Usage :
   mitsabo agent        agent IA directement
   mitsabo setkey       enregistrer la clé API (chiffrée)
   mitsabo tools        lister les outils
+  mitsabo run OUTIL [clé=valeur…]
+                       lancer un outil (JSON sur la sortie ; confirmation pour une action)
 Options :
   -dry-run              simulation : les actions ne sont pas exécutées`)
 	}
@@ -75,6 +77,8 @@ Options :
 	case "tools":
 		listTools()
 		return
+	case "run":
+		os.Exit(runOne(flag.Args()[1:]))
 	}
 	menu()
 }
@@ -505,6 +509,53 @@ func setKey() {
 		return
 	}
 	fmt.Println(c.Green + "Clé enregistrée." + c.Reset)
+}
+
+// runOne lance un seul outil : mitsabo run get_folder_sizes path=D:\
+func runOne(args []string) int {
+	if len(args) == 0 {
+		fmt.Fprintln(os.Stderr, "usage : mitsabo run OUTIL [clé=valeur…]")
+		return 2
+	}
+	t, ok := tools.Get(args[0])
+	if !ok {
+		fmt.Fprintln(os.Stderr, "outil inconnu : "+args[0])
+		return 2
+	}
+	in := map[string]any{}
+	props, _ := t.Schema["properties"].(map[string]any)
+	for _, kv := range args[1:] {
+		k, v, ok := strings.Cut(kv, "=")
+		if !ok {
+			continue
+		}
+		p, _ := props[k].(map[string]any)
+		switch p["type"] {
+		case "integer":
+			if i, err := strconv.Atoi(v); err == nil {
+				in[k] = float64(i)
+			}
+		case "array":
+			var arr []any
+			for _, x := range strings.Split(v, ",") {
+				arr = append(arr, x)
+			}
+			in[k] = arr
+		default:
+			in[k] = v
+		}
+	}
+	s := newSession()
+	defer s.Close()
+	ctx, cancel := interruptible()
+	defer cancel()
+	call := s.Exec(ctx, t.Name, in, consoleUI{}.Confirm)
+	fmt.Println(call.Output)
+	if call.Status != "ok" {
+		fmt.Fprintf(os.Stderr, "%s : %s %s\n", call.Status, call.Error, "")
+		return 1
+	}
+	return 0
 }
 
 func listTools() {

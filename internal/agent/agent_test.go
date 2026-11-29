@@ -116,8 +116,8 @@ func TestParseSkill(t *testing.T) {
 
 func TestLoadRealSkills(t *testing.T) {
 	sk := LoadSkills("../../skills")
-	if len(sk) != 3 {
-		t.Fatalf("3 skills attendus, %d", len(sk))
+	if len(sk) < 6 {
+		t.Fatalf("6 skills attendus, %d", len(sk))
 	}
 	for _, s := range sk {
 		if s.Description == "" || len(s.Body) < 200 {

@@ -257,6 +257,124 @@ func Analyze(latest map[string]string) ([]Alert, Metrics) {
 		}
 	}
 
+	if s := decodeMap(latest["get_smart_details"]); s != nil {
+		for _, d := range list(s["disks"]) {
+			model, _ := d["model"].(string)
+			reasons := []string{}
+			if rs, ok := d["reasons"].([]any); ok {
+				for _, r := range rs {
+					if x, ok := r.(string); ok {
+						reasons = append(reasons, x)
+					}
+				}
+			}
+			why := strings.Join(reasons, ", ")
+			switch d["health"] {
+			case "Mauvais":
+				add(Crit, "Disque", "Santé SMART MAUVAISE : "+model+" ("+why+").", "Sauvegarder immédiatement les données et remplacer le disque.")
+			case "Prudence":
+				add(Warn, "Disque", "Santé SMART à surveiller : "+model+" ("+why+").", "Sauvegarder les données ; prévoir le remplacement si les valeurs augmentent.")
+			}
+			if l, ok := num(d["life_remaining_pct"]); ok && l < 20 && d["health"] == "Bon" {
+				add(Warn, "Disque", fmt.Sprintf("%s : %.0f %% de vie restante.", model, l), "Prévoir le remplacement du SSD.")
+			}
+		}
+	}
+
+	if l := decodeMap(latest["get_license_status"]); l != nil {
+		if act, ok := l["windows_activated"].(bool); ok && !act {
+			txt := "Windows n'est pas activé."
+			if w, ok := l["windows"].(map[string]any); ok {
+				if st, ok := w["status"].(string); ok {
+					txt = "Windows n'est pas activé (" + st + ")."
+				}
+			}
+			adv := "Activer avec la clé de produit du client."
+			if oem, _ := l["oem_key_in_bios"].(bool); oem {
+				adv = "Une clé OEM est présente dans le BIOS : activation officielle possible depuis Maintenance."
+			}
+			add(Warn, "Licence", txt, adv)
+		}
+	}
+
+	if d := decodeMap(latest["get_drivers"]); d != nil {
+		var names []string
+		for _, p := range list(d["problem_devices"]) {
+			if n, _ := p["name"].(string); n != "" {
+				names = append(names, n)
+			}
+		}
+		if len(names) > 0 {
+			if len(names) > 3 {
+				names = append(names[:3], "…")
+			}
+			add(Warn, "Pilotes", fmt.Sprintf("%d périphérique(s) en erreur : %s.", len(list(d["problem_devices"])), strings.Join(names, ", ")), "Installer le pilote depuis le site du fabricant du PC.")
+		}
+	}
+
+	if b := decodeMap(latest["get_bsod_analysis"]); b != nil {
+		if n, ok := num(b["crashes_90d"]); ok && n > 0 {
+			cause := ""
+			if codes := list(b["by_code"]); len(codes) > 0 {
+				if nm, _ := codes[0]["name"].(string); nm != "" {
+					cause = " Le plus fréquent : " + nm + "."
+				} else if c, _ := codes[0]["code"].(string); c != "" {
+					cause = " Le plus fréquent : " + c + "."
+				}
+			}
+			lvl := Warn
+			if n >= 3 {
+				lvl = Crit
+			}
+			add(lvl, "Stabilité", fmt.Sprintf("%.0f écran(s) bleu(s) en 90 jours.%s", n, cause), "Voir la page Sécurité & journaux ; tester la RAM et le disque.")
+		}
+	}
+
+	if b := decodeMap(latest["get_battery"]); b != nil {
+		if h, ok := num(b["health_pct"]); ok && h > 0 && h < 60 {
+			lvl := Warn
+			if h < 40 {
+				lvl = Crit
+			}
+			add(lvl, "Batterie", fmt.Sprintf("Batterie usée : %.0f %% de sa capacité d'origine.", h), "Prévoir le remplacement de la batterie.")
+		}
+	}
+
+	if s := decodeMap(latest["get_security_audit"]); s != nil {
+		if t := list(s["suspicious_tasks"]); len(t) > 0 {
+			add(Warn, "Sécurité", fmt.Sprintf("%d tâche(s) planifiée(s) suspecte(s).", len(t)), "Vérifier leur origine ; lancer une analyse antivirus.")
+		}
+		if h, ok := s["hosts_entries"].([]any); ok && len(h) > 0 {
+			add(Info, "Sécurité", fmt.Sprintf("Fichier hosts modifié (%d entrée(s)).", len(h)), "Vérifier qu'aucune entrée ne détourne un site connu.")
+		}
+	}
+
+	if m := decodeMap(latest["get_memory_info"]); m != nil {
+		for _, r := range list(m["memory_test_results"]) {
+			if e, _ := r["errors"].(bool); e {
+				add(Crit, "Mémoire", "Le dernier test mémoire Windows a détecté des erreurs.", "Tester les barrettes une par une et remplacer celle en défaut.")
+				break
+			}
+		}
+	}
+
+	if t := decodeMap(latest["get_temperatures"]); t != nil {
+		for _, k := range []string{"acpi_zones", "gpus"} {
+			for _, z := range list(t[k]) {
+				if c, ok := num(z["celsius"]); ok && c >= 85 && c < 130 {
+					add(Warn, "Température", fmt.Sprintf("Température élevée : %.0f °C.", c), "Nettoyer les ventilateurs, vérifier la pâte thermique.")
+					break
+				}
+			}
+		}
+	}
+
+	if u := decodeMap(latest["get_pending_updates"]); u != nil {
+		if n, ok := num(u["count"]); ok && n > 0 {
+			add(Info, "Mises à jour", fmt.Sprintf("%.0f mise(s) à jour en attente d'installation.", n), "Installer depuis la page Maintenance.")
+		}
+	}
+
 	sort.SliceStable(a, func(i, j int) bool { return a[i].Level > a[j].Level })
 	return a, met
 }

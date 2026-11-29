@@ -145,9 +145,6 @@ func (s *Session) execRaw(ctx context.Context, name string, input map[string]any
 func (s *Session) record(c Call) Call {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if len(c.Output) > MaxOutput {
-		c.Output = c.Output[:MaxOutput] + "…[tronqué]"
-	}
 	s.Calls = append(s.Calls, c)
 	if c.Status == "ok" && c.Kind == "lecture" {
 		s.Latest[c.Tool] = c.Output

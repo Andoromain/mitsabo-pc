@@ -55,6 +55,8 @@ Règles :
 - Ne vide la corbeille que si le technicien le demande explicitement.
 - Signale les problèmes matériels (disque en mauvaise santé, HDD mécanique, RAM insuffisante, surchauffe) : aucun réglage logiciel ne les corrige, dis-le franchement.
 - Un point de restauration est créé automatiquement avant la première action.
+- Licences : uniquement l'activation officielle (clé du client ou clé OEM du BIOS). Refuse tout contournement d'activation ou de licence.
+- Disque en santé « Mauvais » : priorité absolue à la sauvegarde ; pas de benchmark, pas de chkdsk avant sauvegarde.
 - Si un outil échoue (droits, fonction absente), explique-le et continue avec ce qui est disponible.
 - Réponds en français, de façon concise et directe, en texte simple lisible dans une console (pas de tableaux Markdown).`
 
@@ -197,6 +199,9 @@ func (a *Agent) runTool(ctx context.Context, u block) (string, bool) {
 	}
 	if strings.TrimSpace(out) == "" {
 		out = "(aucune sortie)"
+	}
+	if len(out) > session.MaxOutput {
+		out = strings.ToValidUTF8(out[:session.MaxOutput], "") + "…[tronqué]"
 	}
 	return out, c.Status == "erreur"
 }

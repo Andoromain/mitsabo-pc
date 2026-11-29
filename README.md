@@ -47,7 +47,7 @@ Dans l'agent : `/rapport` (synthèse IA + rapport), `/quitter`, `/cout` (tokens 
 
 ## Sécurité
 
-- Le modèle n'a **pas de shell libre** : uniquement les 24 outils déclarés (12 lecture, 12 actions).
+- Le modèle n'a **pas de shell libre** : uniquement les 41 outils déclarés (23 lecture, 18 actions).
 - Chaque action demande une confirmation o/n. Un refus est transmis au modèle comme définitif.
 - Point de restauration créé automatiquement avant la première action (Windows en limite la création à un par 24 h : le point existant est alors signalé).
 - Entrées validées en Go : PID ≥ 5 et nom correspondant au PID, processus et services système protégés (lsass, csrss, svchost, RpcSs, WinDefend…), GUID, lettre de lecteur, cibles de nettoyage en liste fermée.
@@ -56,9 +56,11 @@ Dans l'agent : `/rapport` (synthèse IA + rapport), `/quitter`, `/cout` (tokens 
 
 ## Outils
 
-Lecture : `get_system_info`, `get_top_processes`, `get_startup_items`, `get_disk_info`, `get_cleanup_estimate`, `get_event_errors`, `get_failed_services`, `get_boot_performance`, `get_network_info`, `get_updates_security`, `get_power_plan`, `get_installed_programs`.
+Lecture (23) : `get_system_info`, `get_top_processes`, `get_startup_items`, `get_disk_info`, `get_smart_details` (santé SMART façon CrystalDiskInfo, ATA et NVMe), `get_folder_sizes`, `get_cleanup_estimate`, `get_event_errors`, `get_failed_services`, `get_boot_performance`, `get_network_info`, `get_updates_security`, `get_pending_updates`, `get_power_plan`, `get_installed_programs`, `get_memory_info`, `get_temperatures`, `get_battery`, `battery_report`, `get_drivers`, `get_license_status` (lecture seule), `get_bsod_analysis`, `get_security_audit`.
 
-Actions : `create_restore_point`, `kill_process`, `disable_startup_item`, `enable_startup_item`, `clean_temp`, `restart_service`, `set_power_plan`, `run_sfc`, `run_dism`, `flush_dns`, `reset_network`, `schedule_chkdsk`.
+Actions (18) : `create_restore_point`, `kill_process`, `disable_startup_item`, `enable_startup_item`, `clean_temp` (temporaires, Windows Update, optimisation de distribution, miniatures, rapports d'erreurs, cache navigateurs, vidages mémoire, corbeille), `restart_service`, `set_power_plan`, `run_sfc`, `run_dism`, `flush_dns`, `reset_network`, `schedule_chkdsk`, `disk_benchmark` (vitesse façon CrystalDiskMark), `schedule_memory_test`, `defender_update`, `defender_scan`, `install_updates`, `activate_windows` (activation officielle avec la clé du client ou la clé OEM du BIOS).
+
+Skills : `pc-lent`, `disque-plein`, `demarrage-lent`, `ecran-bleu`, `disque-defaillant`, `logiciels-indesirables`.
 
 ## Ajouter un skill
 
