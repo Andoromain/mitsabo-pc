@@ -78,6 +78,15 @@ jobs:
           $report = Get-ChildItem usb\rapports\*\*.html -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $report) { Write-Host "::error::Aucun rapport HTML produit"; exit 1 }
           if ($bad.Count -gt 0) { Write-Host "::error::$($bad.Count) outil(s) en échec"; exit 1 }
+      - name: Snapshot JSON (mesures brutes, pour déboguer)
+        if: always()
+        shell: powershell
+        run: |
+          Get-ChildItem usb\rapports\*\*.json | ForEach-Object {
+            Write-Host "===SNAPSHOT-BEGIN==="
+            [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName)) -split '(.{1,2000})' | Where-Object { $_ } | ForEach-Object { Write-Host "B64:$_" }
+            Write-Host "===SNAPSHOT-END==="
+          }
       - uses: actions/upload-artifact@v5
         if: always()
         with:
