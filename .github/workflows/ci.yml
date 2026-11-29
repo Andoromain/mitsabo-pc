@@ -11,10 +11,11 @@ jobs:
     name: Tests Go + build Windows
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+          cache: false
       - name: Format
         run: |
           out=$(gofmt -l .)
@@ -29,7 +30,7 @@ jobs:
         run: |
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o usb/mitsabo.exe ./cmd/mitsabo
           rm -rf usb/skills && cp -r skills usb/skills && cp README.md usb/LISEZMOI.md
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: mitsabo-pc-usb
           path: usb/
@@ -39,10 +40,11 @@ jobs:
     name: Test réel sur Windows
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+          cache: false
       - name: Syntaxe des scripts PowerShell (Windows PowerShell 5.1)
         shell: powershell
         run: |
@@ -75,8 +77,8 @@ jobs:
           foreach ($c in $bad) { Write-Host "::warning::$($c.tool) : $($c.error) $($c.output)" }
           $report = Get-ChildItem usb\rapports\*\*.html -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $report) { Write-Host "::error::Aucun rapport HTML produit"; exit 1 }
-          if ($bad.Count -gt 3) { Write-Host "::error::$($bad.Count) outils en échec"; exit 1 }
-      - uses: actions/upload-artifact@v4
+          if ($bad.Count -gt 0) { Write-Host "::error::$($bad.Count) outil(s) en échec"; exit 1 }
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: rapport-windows-runner
