@@ -1,11 +1,21 @@
 # Audit en lecture seule : tâches planifiées suspectes, fichier hosts, extensions de navigateur.
-$sus = '(\\AppData\\|\\Temp\\|\\ProgramData\\|\\Users\\Public\\)|(-enc|-encodedcommand|frombase64string|downloadstring|iex\b|invoke-expression)|(mshta|wscript|cscript|regsvr32|rundll32).*(http|\.js|\.vbs|\.hta)'
+# Motifs suspects, avec la raison affichée au technicien.
+$rules = @(
+    @{ re = '(?i)(-enc\b|-encodedcommand|frombase64string)'; why = 'commande PowerShell encodée' },
+    @{ re = '(?i)(downloadstring|downloadfile|invoke-webrequest|\biwr\b|invoke-expression|\biex\b)'; why = 'téléchargement ou exécution de code distant' },
+    @{ re = '(?i)\b(mshta|wscript|cscript|regsvr32|rundll32)(\.exe)?\b.*(https?:|\.js\b|\.vbs\b|\.hta\b|scrobj)'; why = 'interpréteur de script détourné' },
+    @{ re = '(?i)\\(AppData\\Local\\Temp|Windows\\Temp|Users\\Public)\\'; why = 'programme lancé depuis un dossier temporaire ou public' },
+    @{ re = '(?i)\\AppData\\Roaming\\[^\\]+\.(exe|bat|cmd|vbs|js|ps1)\b'; why = 'exécutable à la racine de AppData\Roaming' },
+    @{ re = '(?i)\\ProgramData\\[^\\]+\.(exe|bat|cmd|vbs|js|ps1)\b'; why = 'exécutable à la racine de ProgramData' }
+)
 $tasks = @(Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.TaskPath -notlike '\Microsoft\*' } | ForEach-Object {
         $t = $_
         foreach ($a in $t.Actions) {
             $cmd = ("{0} {1}" -f $a.Execute, $a.Arguments).Trim()
-            if ($cmd -and $cmd -match $sus) {
-                [ordered]@{ name = $t.TaskName; path = $t.TaskPath; state = [string]$t.State; command = $cmd; author = $t.Author }
+            if (-not $cmd) { continue }
+            $why = @($rules | Where-Object { $cmd -match $_.re } | ForEach-Object { $_.why })
+            if ($why.Count) {
+                [ordered]@{ name = $t.TaskName; path = $t.TaskPath; state = [string]$t.State; command = $cmd; reason = ($why -join ', '); author = $t.Author }
             }
         }
     })

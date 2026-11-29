@@ -202,6 +202,7 @@ const bsodHeaders = [
 ]
 const taskHeaders = [
   { title: 'Tâche', key: 'name' },
+  { title: 'Raison', key: 'reason' },
   { title: 'État', key: 'state', width: 100 },
   { title: 'Commande', key: 'command' },
 ]

@@ -88,7 +88,9 @@ func smartDetails(ctx context.Context, in map[string]any) (string, error) {
 			rep = smart.Report{Health: "Inconnu", Source: "Windows", Reasons: []string{"SMART non accessible (disque virtuel, boîtier USB ou contrôleur RAID)"}}
 		}
 		if rep.Source == "Windows" {
-			rep.TemperatureC = d.RelTemperature
+			if d.RelTemperature != nil && *d.RelTemperature > 0 {
+				rep.TemperatureC = d.RelTemperature
+			}
 			rep.PowerOnHours = d.RelHours
 			if d.RelWear != nil && *d.RelWear > 0 {
 				l := 100 - *d.RelWear
