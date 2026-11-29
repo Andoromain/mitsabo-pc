@@ -1,0 +1,31 @@
+$os  = Get-CimInstance Win32_OperatingSystem
+$cs  = Get-CimInstance Win32_ComputerSystem
+$cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
+$bios = Get-CimInstance Win32_BIOS
+$gpu = @(Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name })
+$uptime = (Get-Date) - $os.LastBootUpTime
+$freeBytes = [double]$os.FreePhysicalMemory * 1KB
+$admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+[ordered]@{
+    computer      = $env:COMPUTERNAME
+    user          = $env:USERNAME
+    os            = $os.Caption
+    version       = $os.Version
+    build         = $os.BuildNumber
+    arch          = $os.OSArchitecture
+    install_date  = $os.InstallDate.ToString('yyyy-MM-dd')
+    manufacturer  = $cs.Manufacturer
+    model         = $cs.Model
+    bios          = $bios.SMBIOSBIOSVersion
+    cpu           = $cpu.Name.Trim()
+    cores         = $cpu.NumberOfCores
+    threads       = $cpu.NumberOfLogicalProcessors
+    cpu_load_pct  = $cpu.LoadPercentage
+    gpu           = $gpu
+    ram_total_gb  = [math]::Round($cs.TotalPhysicalMemory / 1GB, 1)
+    ram_free_gb   = [math]::Round($freeBytes / 1GB, 1)
+    ram_used_pct  = [math]::Round((1 - $freeBytes / $cs.TotalPhysicalMemory) * 100, 0)
+    uptime_hours  = [math]::Round($uptime.TotalHours, 1)
+    last_boot     = $os.LastBootUpTime.ToString('s')
+    is_admin      = $admin
+}

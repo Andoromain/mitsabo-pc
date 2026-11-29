@@ -1,0 +1,4 @@
+Dossier pour les outils portables complémentaires (non fournis) :
+- Sysinternals Autoruns, Process Explorer : https://learn.microsoft.com/sysinternals/
+- CrystalDiskInfo (édition portable) : https://crystalmark.info/
+Mitsabo PC n'en dépend pas ; ils servent pour les vérifications manuelles approfondies.

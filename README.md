@@ -1,0 +1,103 @@
+# Mitsabo PC 0.1
+
+Kit de maintenance Windows 10/11 portable sur clé USB, avec un agent IA (API Claude) qui diagnostique, propose et applique des corrections après validation du technicien.
+
+## Contenu de la clé
+
+```
+USB/
+├── START.bat               lance en administrateur
+├── START-SIMULATION.bat    même chose, aucune action réellement exécutée
+├── mitsabo.exe            un seul exécutable, aucune installation
+├── config.json             modèle, max_tokens, clé API chiffrée
+├── skills/                 procédures de diagnostic (SKILL.md)
+├── tools/                  outils portables optionnels (Autoruns, CrystalDiskInfo…)
+├── rapports/NOM-PC/        rapports HTML + historique JSON par machine
+└── logs/                   journal JSONL de chaque outil exécuté
+```
+
+## Premier lancement
+
+1. Copier le contenu de `usb/` sur la clé.
+2. Lancer `START.bat` → menu 6 « Configurer la clé API ». La clé est chiffrée dans `config.json` (AES-256-GCM, mot de passe dérivé par PBKDF2-SHA256, 300 000 itérations). Le mot de passe est demandé à chaque session agent.
+   La variable d'environnement `ANTHROPIC_API_KEY` est prioritaire si elle existe.
+
+## Modes
+
+| Menu | Mode | IA |
+|---|---|---|
+| 1 | Diagnostic rapide : 11 contrôles, constats automatiques, rapport HTML | non |
+| 2 | Agent : tu décris le symptôme, il charge le skill adapté, mesure, propose, agit après ton accord | oui |
+| 3 | Outils manuels : lancer n'importe quel outil toi-même | non |
+| 4 | Historique des interventions sur ce PC | non |
+
+Ligne de commande : `mitsabo diag`, `mitsabo agent`, `mitsabo setkey`, `mitsabo tools`, option `-dry-run`.
+
+Dans l'agent : `/rapport` (synthèse IA + rapport), `/quitter`, `/cout` (tokens consommés), Ctrl+C interrompt l'étape en cours.
+
+## Sécurité
+
+- Le modèle n'a **pas de shell libre** : uniquement les 24 outils déclarés (12 lecture, 12 actions).
+- Chaque action demande une confirmation o/n. Un refus est transmis au modèle comme définitif.
+- Point de restauration créé automatiquement avant la première action (Windows en limite la création à un par 24 h : le point existant est alors signalé).
+- Entrées validées en Go : PID ≥ 5 et nom correspondant au PID, processus et services système protégés (lsass, csrss, svchost, RpcSs, WinDefend…), GUID, lettre de lecteur, cibles de nettoyage en liste fermée.
+- Désactivation au démarrage par la clé `StartupApproved` (comme le Gestionnaire des tâches) : réversible avec `enable_startup_item`.
+- La corbeille n'est vidée que sur demande explicite.
+
+## Outils
+
+Lecture : `get_system_info`, `get_top_processes`, `get_startup_items`, `get_disk_info`, `get_cleanup_estimate`, `get_event_errors`, `get_failed_services`, `get_boot_performance`, `get_network_info`, `get_updates_security`, `get_power_plan`, `get_installed_programs`.
+
+Actions : `create_restore_point`, `kill_process`, `disable_startup_item`, `enable_startup_item`, `clean_temp`, `restart_service`, `set_power_plan`, `run_sfc`, `run_dism`, `flush_dns`, `reset_network`, `schedule_chkdsk`.
+
+## Ajouter un skill
+
+Créer `skills/<nom>/SKILL.md`, même format que Claude Code :
+
+```markdown
+---
+name: imprimante
+description: Imprimante qui n'imprime plus, file d'attente bloquée.
+---
+# Procédure
+1. get_failed_services …
+2. Si le spouleur est arrêté : restart_service Spooler …
+```
+
+Seuls `name` et `description` sont envoyés au modèle au départ ; le corps est chargé à la demande (`load_skill`).
+
+## Ajouter un outil
+
+1. Écrire le script dans `internal/tools/scripts/mon_outil.ps1`. Il reçoit ses paramètres dans `$P` et renvoie un objet (`[ordered]@{…}`), converti en JSON automatiquement. Il est exécuté par Windows PowerShell 5.1.
+2. L'enregistrer dans `internal/tools/tools.go` avec `register(&Tool{…})` : `Kind: Read` ou `Action`, schéma, validation.
+3. Recompiler.
+
+## Compilation
+
+```bash
+go test ./...
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o usb/mitsabo.exe ./cmd/mitsabo
+```
+
+Aucune dépendance externe (Go 1.24+, bibliothèque standard uniquement).
+
+## Architecture
+
+```
+cmd/mitsabo        interface console (menu, confirmations)
+internal/tools      outils + scripts PowerShell embarqués
+internal/ps         exécution PowerShell / commandes natives (UTF-8, UTF-16 de sfc)
+internal/session    exécution, confirmations, point de restauration, journal
+internal/agent      boucle agent (API Messages, tool use, skills, cache de prompt)
+internal/report     constats automatiques, rapport HTML, historique
+internal/config     config.json, clé API chiffrée
+```
+
+La console n'est qu'une implémentation de l'interface `agent.UI` (Assistant, ToolStart, ToolEnd, Confirm, Info). La future interface graphique Wails + Vue 3 + Vuetify implémentera la même interface et réutilisera `tools`, `session`, `agent` et `report` sans modification.
+
+## Limites connues
+
+- Exe non signé : SmartScreen ou l'antivirus peuvent avertir au premier lancement.
+- L'agent nécessite Internet sur le PC client ; sans connexion, utiliser le diagnostic rapide.
+- `get_boot_performance` et plusieurs mesures disque exigent les droits administrateur.
+- La désactivation au démarrage agit sur la session de l'utilisateur qui a lancé Mitsabo PC (HKCU) : si l'élévation se fait avec un autre compte admin, les éléments HKCU concernent ce compte.

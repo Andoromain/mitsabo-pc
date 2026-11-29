@@ -1,0 +1,9 @@
+# Binaire compilé (à générer avec ./build.sh)
+usb/mitsabo.exe
+usb/skills/
+usb/LISEZMOI.md
+# Données produites sur la clé
+usb/rapports/
+usb/logs/
+rapports/
+logs/
