@@ -126,7 +126,7 @@ jobs:
         shell: powershell
         run: |
           Copy-Item -Recurse skills usb/skills -Force
-          $p = Start-Process -FilePath "usb\MitsaboPC.exe" -PassThru
+          $p = Start-Process -FilePath "usb\MitsaboPC.exe" -ArgumentList "--diag" -PassThru
           Start-Sleep -Seconds 50
           if ($p.HasExited) { Write-Host "::error::MitsaboPC.exe s'est arrêté (code $($p.ExitCode))"; exit 1 }
           Write-Host "MitsaboPC.exe tourne (PID $($p.Id))"
