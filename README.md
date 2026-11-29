@@ -6,9 +6,11 @@ Kit de maintenance Windows 10/11 portable sur clé USB, avec un agent IA (API Cl
 
 ```
 USB/
-├── START.bat               lance en administrateur
+├── START-GUI.bat           interface graphique (MitsaboPC.exe) en administrateur
+├── START.bat               console, en administrateur
 ├── START-SIMULATION.bat    même chose, aucune action réellement exécutée
-├── mitsabo.exe            un seul exécutable, aucune installation
+├── MitsaboPC.exe           interface graphique (Wails + Vue 3 + Vuetify)
+├── mitsabo.exe             version console, aucune installation
 ├── config.json             modèle, max_tokens, clé API chiffrée
 ├── skills/                 procédures de diagnostic (SKILL.md)
 ├── tools/                  outils portables optionnels (Autoruns, CrystalDiskInfo…)
@@ -21,6 +23,14 @@ USB/
 1. Copier le contenu de `usb/` sur la clé.
 2. Lancer `START.bat` → menu 6 « Configurer la clé API ». La clé est chiffrée dans `config.json` (AES-256-GCM, mot de passe dérivé par PBKDF2-SHA256, 300 000 itérations). Le mot de passe est demandé à chaque session agent.
    La variable d'environnement `ANTHROPIC_API_KEY` est prioritaire si elle existe.
+
+## Interface graphique
+
+`MitsaboPC.exe` (lancé par `START-GUI.bat`) : tableau de bord avec jauges et courbe temps réel CPU/RAM, processus (tri, graphiques, arrêt), démarrage (activation/désactivation, durée des boots), stockage (volumes, santé SMART, nettoyage), sécurité et journaux, réseau, maintenance (SFC, DISM, chkdsk…), assistant IA avec validation des actions, rapports et évolution du PC.
+
+Nécessite le runtime WebView2 (présent sur Windows 11 et sur Windows 10 à jour).
+
+Développement de l'interface : `cd gui/frontend && npm install && npm run dev`. Dans un navigateur, un backend de démonstration (`src/mock.js`) fournit des données mesurées sur un vrai Windows. L'exécutable est compilé par GitHub Actions (job « Application graphique »).
 
 ## Modes
 

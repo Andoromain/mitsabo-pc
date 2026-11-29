@@ -32,6 +32,6 @@ function Count-Crit($provider, [int[]]$ids) {
         disk_paging_error_51                = Count-Crit 'disk' 51
         disk_io_retried_153                 = Count-Crit 'disk' 153
         ntfs_corruption_55                  = Count-Crit 'Ntfs' 55
-        storport_reset_129                  = Count-Crit '*' 129
+        storport_reset_129                  = Count-Crit '*stor*' 129
     }
 }

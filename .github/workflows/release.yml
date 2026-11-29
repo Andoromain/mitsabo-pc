@@ -17,7 +17,42 @@ permissions:
   contents: write
 
 jobs:
+  gui:
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ github.event.inputs.version || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Frontend
+        working-directory: gui/frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Icône et manifeste administrateur
+        working-directory: gui
+        continue-on-error: true
+        shell: bash
+        run: |
+          go install github.com/tc-hib/go-winres@latest
+          V="${VERSION#v}"
+          go-winres simply --icon build/icon.png --manifest gui --admin --product-name "Mitsabo PC" --file-description "Mitsabo PC" --product-version "$V" --file-version "$V"
+      - name: Compilation
+        working-directory: gui
+        shell: bash
+        run: |
+          go mod tidy
+          go build -tags desktop,production -trimpath -ldflags "-H windowsgui -s -w -X main.version=${VERSION#v}" -o MitsaboPC.exe .
+      - uses: actions/upload-artifact@v5
+        with:
+          name: gui
+          path: gui/MitsaboPC.exe
+
   release:
+    needs: gui
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ github.event.inputs.version || github.ref_name }}
@@ -29,6 +64,10 @@ jobs:
           cache: false
       - name: Tests
         run: go test ./...
+      - uses: actions/download-artifact@v5
+        with:
+          name: gui
+          path: usb
       - name: Build et paquet USB
         run: |
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath \
@@ -37,8 +76,8 @@ jobs:
           mkdir -p dist/mitsabo-pc
           cp -r usb/. dist/mitsabo-pc/
           (cd dist && zip -qr "mitsabo-pc-${VERSION}-usb.zip" mitsabo-pc)
-          cp usb/mitsabo.exe dist/
-          (cd dist && sha256sum mitsabo.exe "mitsabo-pc-${VERSION}-usb.zip" > SHA256SUMS.txt)
+          cp usb/mitsabo.exe usb/MitsaboPC.exe dist/
+          (cd dist && sha256sum MitsaboPC.exe mitsabo.exe "mitsabo-pc-${VERSION}-usb.zip" > SHA256SUMS.txt)
       - name: Publier la release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -47,4 +86,4 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "Mitsabo PC $VERSION" \
             --notes-file .github/release-notes.md \
-            "dist/mitsabo-pc-${VERSION}-usb.zip" dist/mitsabo.exe dist/SHA256SUMS.txt
+            "dist/mitsabo-pc-${VERSION}-usb.zip" dist/MitsaboPC.exe dist/mitsabo.exe dist/SHA256SUMS.txt

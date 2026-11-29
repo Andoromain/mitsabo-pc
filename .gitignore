@@ -7,3 +7,6 @@ usb/rapports/
 usb/logs/
 rapports/
 logs/
+usb/MitsaboPC.exe
+gui/rsrc_windows_*.syso
+gui/go.sum

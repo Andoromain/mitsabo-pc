@@ -1,0 +1,642 @@
+{
+ "raw": {
+  "get_boot_performance": {
+   "recent_boots": [],
+   "slow_boot_causes": [],
+   "fast_startup": false,
+   "note": "Journal Diagnostics-Performance absent, désactivé ou vide sur ce PC : pas de mesure du démarrage disponible."
+  },
+  "get_cleanup_estimate": {
+   "user_temp_mb": 313,
+   "windows_temp_mb": 0,
+   "wu_cache_mb": 0,
+   "recycle_bin_mb": 0,
+   "note": "La corbeille contient des fichiers de l'utilisateur : ne la vider qu'avec son accord."
+  },
+  "get_disk_info": {
+   "volumes": [
+    {
+     "drive": "C:",
+     "label": "Windows",
+     "fs": "NTFS",
+     "size_gb": 149.9,
+     "free_gb": 29.2,
+     "free_pct": 19
+    },
+    {
+     "drive": "D:",
+     "label": "Temporary Storage",
+     "fs": "NTFS",
+     "size_gb": 75,
+     "free_gb": 72.4,
+     "free_pct": 96
+    }
+   ],
+   "physical": [
+    {
+     "name": "Msft Virtual Disk",
+     "media": "Unspecified",
+     "bus": "SAS",
+     "size_gb": 75,
+     "health": "Healthy",
+     "status": "OK",
+     "temperature_c": 0,
+     "wear_pct": 0,
+     "read_errors": null,
+     "write_errors": null,
+     "power_on_hours": null
+    },
+    {
+     "name": "Msft Virtual Disk",
+     "media": "Unspecified",
+     "bus": "SAS",
+     "size_gb": 150,
+     "health": "Healthy",
+     "status": "OK",
+     "temperature_c": 0,
+     "wear_pct": 0,
+     "read_errors": null,
+     "write_errors": null,
+     "power_on_hours": null
+    }
+   ],
+   "smart_predict": []
+  },
+  "get_event_errors": {
+   "period_days": 7,
+   "total_errors": 10,
+   "top": [
+    {
+     "source": "Service Control Manager",
+     "id": 7034,
+     "log": "System",
+     "count": 3,
+     "last": "2026-11-24T03:16:31",
+     "message": "The OpenSSH SSH Server service terminated unexpectedly. It has done this 1 time(s)."
+    },
+    {
+     "source": "Service Control Manager",
+     "id": 7000,
+     "log": "System",
+     "count": 2,
+     "last": "2026-11-29T15:28:46",
+     "message": "The Microsoft Edge Update Service (edgeupdate) service failed to start due to the following error: The system cannot find the file specified."
+    },
+    {
+     "source": "Microsoft-Windows-Security-SPP",
+     "id": 16398,
+     "log": "Application",
+     "count": 2,
+     "last": "2026-11-29T15:26:56",
+     "message": "Error occured during grace period 0x80070490 at No grace timer found."
+    },
+    {
+     "source": "VSS",
+     "id": 13,
+     "log": "Application",
+     "count": 1,
+     "last": "2026-11-24T02:19:01",
+     "message": "Volume Shadow Copy Service information: The COM Server with CLSID {4e14fba2-2e22-11d1-9964-00c04fbbb345} and name CEventSystem cannot be started. [0x8007045b, A system shutdown is in progress. ] "
+    },
+    {
+     "source": "Microsoft-Windows-Hyper-V-Netvsc",
+     "id": 51,
+     "log": "System",
+     "count": 1,
+     "last": "2026-11-29T15:26:35",
+     "message": "Failed NetVsc VF association with VfSerialNumber (1) FailureReason (Unknown.) Status (The object was not found.)"
+    },
+    {
+     "source": "volmgr",
+     "id": 46,
+     "log": "System",
+     "count": 1,
+     "last": "2026-11-29T15:26:26",
+     "message": "Crash dump initialization failed!"
+    }
+   ],
+   "critical_30d": {
+    "unexpected_shutdown_kernel_power_41": 0,
+    "bsod_bugcheck_1001": 0,
+    "dirty_shutdown_6008": 0,
+    "disk_bad_block_7": 0,
+    "disk_paging_error_51": 0,
+    "disk_io_retried_153": 0,
+    "ntfs_corruption_55": 0,
+    "storport_reset_129": 3
+   }
+  },
+  "get_failed_services": {
+   "stopped_auto_services": [
+    {
+     "name": "edgeupdate",
+     "display": "Microsoft Edge Update Service (edgeupdate)",
+     "state": "Stopped",
+     "exit_code": 0,
+     "path": "\"C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe\" /svc"
+    },
+    {
+     "name": "sppsvc",
+     "display": "Software Protection",
+     "state": "Stopped",
+     "exit_code": 0,
+     "path": "C:\\Windows\\system32\\sppsvc.exe"
+    }
+   ],
+   "note": "Les services à démarrage différé ou sur déclencheur peuvent être arrêtés normalement (exit_code 0). Un exit_code différent de 0 indique un échec."
+  },
+  "get_network_info": {
+   "adapters": [
+    {
+     "name": "vEthernet (nat)",
+     "description": "Hyper-V Virtual Ethernet Adapter",
+     "speed": "10 Gbps",
+     "media": "802.3",
+     "mac": "00-15-5D-C6-D5-05"
+    },
+    {
+     "name": "Ethernet 5",
+     "description": "Mellanox ConnectX-4 Lx Virtual Ethernet Adapter",
+     "speed": "50 Gbps",
+     "media": "802.3",
+     "mac": "00-0D-3A-36-20-89"
+    },
+    {
+     "name": "Ethernet 4",
+     "description": "Microsoft Hyper-V Network Adapter #4",
+     "speed": "50 Gbps",
+     "media": "802.3",
+     "mac": "00-0D-3A-36-20-89"
+    }
+   ],
+   "ip_config": [
+    {
+     "interface": "Ethernet 4",
+     "ipv4": [
+      "10.1.0.129"
+     ],
+     "gateway": [
+      "10.1.0.1"
+     ],
+     "dns": [
+      "168.63.129.16"
+     ]
+    }
+   ],
+   "ping": [
+    {
+     "target": "10.1.0.1",
+     "ok": false,
+     "avg_ms": null
+    },
+    {
+     "target": "1.1.1.1",
+     "ok": false,
+     "avg_ms": null
+    }
+   ],
+   "dns_resolve": {
+    "ok": true,
+    "ms": 26
+   },
+   "proxy_enabled": false,
+   "proxy_server": null
+  },
+  "get_power_plan": {
+   "plans": [
+    {
+     "guid": "381b4222-f694-41f0-9685-ff5bb260df2e",
+     "name": "Balanced",
+     "active": false
+    },
+    {
+     "guid": "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c",
+     "name": "High performance",
+     "active": true
+    },
+    {
+     "guid": "a1841308-3541-4fab-bc81-f71556f20b4a",
+     "name": "Power saver",
+     "active": false
+    }
+   ],
+   "active": [
+    {
+     "guid": "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c",
+     "name": "High performance",
+     "active": true
+    }
+   ],
+   "laptop": false,
+   "battery": [],
+   "known": {
+    "equilibre": "381b4222-f694-41f0-9685-ff5bb260df2e",
+    "performances": "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c",
+    "economie_energie": "a1841308-3541-4fab-bc81-f71556f20b4a"
+   }
+  },
+  "get_startup_items": {
+   "items": [
+    {
+     "name": "Service Fabric Local Cluster Manager",
+     "command": "C:\\PROGRA~1\\MICROS~4\\SERVIC~1\\Tools\\SERVIC~2\\SERVIC~1.EXE ",
+     "location": "Common Startup",
+     "user": "Public",
+     "enabled": true
+    },
+    {
+     "name": "AzureArcSetup",
+     "command": "%windir%\\AzureArcSetup\\Systray\\AzureArcSysTray.exe",
+     "location": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+     "user": "Public",
+     "enabled": true
+    },
+    {
+     "name": "SecurityHealth",
+     "command": "%windir%\\system32\\SecurityHealthSystray.exe",
+     "location": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+     "user": "Public",
+     "enabled": true
+    }
+   ],
+   "enabled_count": 3,
+   "logon_tasks": [
+    {
+     "name": "primer",
+     "path": "\\",
+     "author": null
+    },
+    {
+     "name": "GoogleUpdaterTaskSystem159.0.8140.0{EB25C5A5-BCC9-4142-9DBA-BD8F34EA5528}",
+     "path": "\\GoogleSystem\\GoogleUpdater\\",
+     "author": "NT AUTHORITY\\SYSTEM"
+    }
+   ],
+   "note": "Pour une vue complète (services, drivers, extensions), utiliser tools\\Autoruns."
+  },
+  "get_system_info": {
+   "computer": "runnervmop6rv",
+   "user": "runneradmin",
+   "os": "Microsoft Windows Server 2025 Datacenter",
+   "version": "10.0.26100",
+   "build": "26100",
+   "arch": "64-bit",
+   "install_date": "2026-11-24",
+   "manufacturer": "Microsoft Corporation",
+   "model": "Virtual Machine",
+   "bios": "Hyper-V UEFI Release v4.1",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "cores": 1,
+   "threads": 2,
+   "cpu_load_pct": 9,
+   "gpu": [
+    "Microsoft Hyper-V Video"
+   ],
+   "ram_total_gb": 8,
+   "ram_free_gb": 5.4,
+   "ram_used_pct": 32,
+   "uptime_hours": 0.1,
+   "last_boot": "2026-11-29T15:26:25",
+   "is_admin": true
+  },
+  "get_top_processes": {
+   "by_cpu": [
+    {
+     "name": "WindowsTerminal",
+     "pid": 1428,
+     "cpu_pct": 6,
+     "ram_mb": 14,
+     "io_kbps": 0,
+     "path": "C:\\Program Files\\WindowsApps\\Microsoft.WindowsTerminal_1.23.20211.0_x64__8wekyb3d8bbwe\\WindowsTerminal.exe"
+    },
+    {
+     "name": "WmiPrvSE#2",
+     "pid": 6676,
+     "cpu_pct": 3,
+     "ram_mb": 7,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\wbem\\wmiprvse.exe"
+    },
+    {
+     "name": "svchost#39",
+     "pid": 2952,
+     "cpu_pct": 0,
+     "ram_mb": 2,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\svchost.exe"
+    },
+    {
+     "name": "svchost#40",
+     "pid": 3140,
+     "cpu_pct": 0,
+     "ram_mb": 2,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\svchost.exe"
+    },
+    {
+     "name": "svchost#41",
+     "pid": 3168,
+     "cpu_pct": 0,
+     "ram_mb": 2,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\System32\\svchost.exe"
+    },
+    {
+     "name": "svchost#35",
+     "pid": 2784,
+     "cpu_pct": 0,
+     "ram_mb": 1,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\System32\\svchost.exe"
+    },
+    {
+     "name": "svchost#34",
+     "pid": 2772,
+     "cpu_pct": 0,
+     "ram_mb": 1,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\svchost.exe"
+    },
+    {
+     "name": "svchost#36",
+     "pid": 2896,
+     "cpu_pct": 0,
+     "ram_mb": 1,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\svchost.exe"
+    },
+    {
+     "name": "svchost#38",
+     "pid": 3008,
+     "cpu_pct": 0,
+     "ram_mb": 1,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\System32\\svchost.exe"
+    },
+    {
+     "name": "svchost#37",
+     "pid": 2964,
+     "cpu_pct": 0,
+     "ram_mb": 1,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\System32\\svchost.exe"
+    },
+    {
+     "name": "svchost#48",
+     "pid": 3536,
+     "cpu_pct": 0,
+     "ram_mb": 2,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\System32\\svchost.exe"
+    },
+    {
+     "name": "svchost#47",
+     "pid": 3528,
+     "cpu_pct": 0,
+     "ram_mb": 3,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\svchost.exe"
+    },
+    {
+     "name": "svchost#50",
+     "pid": 3580,
+     "cpu_pct": 0,
+     "ram_mb": 1,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\System32\\svchost.exe"
+    },
+    {
+     "name": "svchost#49",
+     "pid": 3568,
+     "cpu_pct": 0,
+     "ram_mb": 1,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\svchost.exe"
+    },
+    {
+     "name": "svchost#46",
+     "pid": 3420,
+     "cpu_pct": 0,
+     "ram_mb": 2,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\System32\\svchost.exe"
+    }
+   ],
+   "by_ram": [
+    {
+     "name": "MsMpEng",
+     "pid": 3828,
+     "cpu_pct": 0,
+     "ram_mb": 129,
+     "io_kbps": 0,
+     "path": null
+    },
+    {
+     "name": "powershell",
+     "pid": 636,
+     "cpu_pct": 0,
+     "ram_mb": 46,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+    },
+    {
+     "name": "WmiPrvSE",
+     "pid": 5664,
+     "cpu_pct": 0,
+     "ram_mb": 45,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\wbem\\wmiprvse.exe"
+    },
+    {
+     "name": "Runner.Worker",
+     "pid": 4488,
+     "cpu_pct": 0,
+     "ram_mb": 36,
+     "io_kbps": 0,
+     "path": "C:\\actions-runner\\cached\\2.338.2\\bin\\Runner.Worker.exe"
+    },
+    {
+     "name": "WaAppAgent",
+     "pid": 3588,
+     "cpu_pct": 0,
+     "ram_mb": 35,
+     "io_kbps": 0,
+     "path": "C:\\WindowsAzure\\GuestAgent_2.7.41491.1243_2026-11-23_210315\\WaAppAgent.exe"
+    },
+    {
+     "name": "StartMenuExperienceHost",
+     "pid": 7408,
+     "cpu_pct": 0,
+     "ram_mb": 33,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe"
+    },
+    {
+     "name": "Secure System",
+     "pid": 68,
+     "cpu_pct": 0,
+     "ram_mb": 30,
+     "io_kbps": 0,
+     "path": null
+    },
+    {
+     "name": "SearchHost",
+     "pid": 7428,
+     "cpu_pct": 0,
+     "ram_mb": 30,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchHost.exe"
+    },
+    {
+     "name": "explorer",
+     "pid": 6304,
+     "cpu_pct": 0,
+     "ram_mb": 29,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\Explorer.EXE"
+    },
+    {
+     "name": "dwm",
+     "pid": 6484,
+     "cpu_pct": 0,
+     "ram_mb": 28,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\dwm.exe"
+    },
+    {
+     "name": "WindowsAzureGuestAgent",
+     "pid": 3848,
+     "cpu_pct": 0,
+     "ram_mb": 24,
+     "io_kbps": 0,
+     "path": "C:\\WindowsAzure\\GuestAgent_2.7.41491.1243_2026-11-23_210315\\WindowsAzureGuestAgent.exe"
+    },
+    {
+     "name": "svchost#57",
+     "pid": 4828,
+     "cpu_pct": 0,
+     "ram_mb": 19,
+     "io_kbps": 0,
+     "path": null
+    },
+    {
+     "name": "Runner.Listener",
+     "pid": 3964,
+     "cpu_pct": 0,
+     "ram_mb": 17,
+     "io_kbps": 0,
+     "path": "C:\\actions-runner\\cached\\2.338.2\\bin\\Runner.Listener.exe"
+    },
+    {
+     "name": "svchost#26",
+     "pid": 2472,
+     "cpu_pct": 0,
+     "ram_mb": 17,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\System32\\svchost.exe"
+    },
+    {
+     "name": "dockerd",
+     "pid": 3500,
+     "cpu_pct": 0,
+     "ram_mb": 15,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\dockerd.exe"
+    }
+   ],
+   "by_io": [
+    {
+     "name": "WMIADAP",
+     "pid": 7900,
+     "cpu_pct": 0,
+     "ram_mb": 1,
+     "io_kbps": 31,
+     "path": "C:\\Windows\\system32\\wbem\\WMIADAP.EXE"
+    },
+    {
+     "name": "svchost#38",
+     "pid": 3008,
+     "cpu_pct": 0,
+     "ram_mb": 1,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\System32\\svchost.exe"
+    },
+    {
+     "name": "svchost#39",
+     "pid": 2952,
+     "cpu_pct": 0,
+     "ram_mb": 2,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\svchost.exe"
+    },
+    {
+     "name": "svchost#41",
+     "pid": 3168,
+     "cpu_pct": 0,
+     "ram_mb": 2,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\System32\\svchost.exe"
+    },
+    {
+     "name": "svchost#40",
+     "pid": 3140,
+     "cpu_pct": 0,
+     "ram_mb": 2,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\svchost.exe"
+    }
+   ],
+   "process_count": 146
+  },
+  "get_updates_security": {
+   "last_update_date": "2026-11-12",
+   "days_since_update": 18,
+   "recent_hotfixes": [
+    {
+     "id": "KB5131079",
+     "date": "2026-11-12"
+    },
+    {
+     "id": "KB5136489",
+     "date": "2026-11-12"
+    },
+    {
+     "id": "KB5127690",
+     "date": "2026-11-12"
+    }
+   ],
+   "reboot_pending": false,
+   "reboot_reasons": [],
+   "wuauserv_status": "Running",
+   "defender": {
+    "antivirus_enabled": true,
+    "realtime_protection": false,
+    "signatures_updated": "2026-11-23T19:45:18",
+    "signatures_age_days": 5,
+    "quick_scan_age_days": 4294967295
+   },
+   "antivirus_products": []
+  }
+ },
+ "snapshot": {
+  "date": "2026-11-29T15:31:23.5482357Z",
+  "machine": "runnervmop6rv",
+  "mode": "Diagnostic rapide",
+  "alerts": [
+   {
+    "level": 2,
+    "area": "Sécurité",
+    "text": "Protection en temps réel de Defender désactivée.",
+    "advice": "Vérifier qu'un autre antivirus est actif, sinon réactiver Defender."
+   }
+  ],
+  "metrics": {
+   "ram_used_pct": 32,
+   "system_free_gb": 29.2,
+   "startup_enabled": 3,
+   "errors_7d": 10,
+   "cleanable_mb": 313
+  },
+  "actions": null
+ }
+}

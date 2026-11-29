@@ -193,3 +193,14 @@ func orNull(s string) string {
 	b, _ := json.Marshal(s)
 	return string(b)
 }
+
+// LatestCopy renvoie une copie des derniers résultats (sûr en concurrence).
+func (s *Session) LatestCopy() map[string]string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	m := make(map[string]string, len(s.Latest))
+	for k, v := range s.Latest {
+		m[k] = v
+	}
+	return m
+}

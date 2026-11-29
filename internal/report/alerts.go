@@ -260,3 +260,22 @@ func Analyze(latest map[string]string) ([]Alert, Metrics) {
 	sort.SliceStable(a, func(i, j int) bool { return a[i].Level > a[j].Level })
 	return a, met
 }
+
+// Score calcule un indice de santé de 0 à 100 à partir des constats.
+func Score(alerts []Alert) int {
+	s := 100
+	for _, a := range alerts {
+		switch a.Level {
+		case Crit:
+			s -= 20
+		case Warn:
+			s -= 7
+		case Info:
+			s -= 2
+		}
+	}
+	if s < 0 {
+		s = 0
+	}
+	return s
+}
