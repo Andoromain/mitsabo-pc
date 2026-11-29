@@ -10,7 +10,7 @@
         </CardTitle>
         <v-data-table :headers="memHeaders" :items="mem?.modules || []" hide-default-footer density="comfortable">
           <template #item.capacity_gb="{ item }"><v-chip size="small" color="primary" variant="tonal">{{ item.capacity_gb }} Go</v-chip></template>
-          <template #item.speed="{ item }">{{ item.configured_mhz || item.speed_mhz || '—' }} MHz</template>
+          <template #item.speed="{ item }">{{ item.configured_mhz || item.speed_mhz ? (item.configured_mhz || item.speed_mhz) + ' MHz' : '—' }}</template>
         </v-data-table>
         <v-card-text v-if="mem">
           <div class="d-flex flex-wrap ga-6">
