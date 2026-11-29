@@ -15,6 +15,7 @@ import (
 type Folder struct {
 	Path   string  `json:"path"`
 	SizeGB float64 `json:"size_gb"`
+	Bytes  int64   `json:"bytes"`
 	Files  int     `json:"files"`
 	Depth  int     `json:"depth"`
 }
@@ -91,7 +92,7 @@ func Scan(ctx context.Context, root string, maxDur time.Duration) (*Result, erro
 		return nil, err
 	}
 	for k, a := range dirs {
-		f := Folder{Path: filepath.Join(root, k), SizeGB: gb(a.size), Files: a.files, Depth: strings.Count(k, sep) + 1}
+		f := Folder{Path: filepath.Join(root, k), SizeGB: gb(a.size), Bytes: a.size, Files: a.files, Depth: strings.Count(k, sep) + 1}
 		if f.Depth == 1 {
 			res.TopLevel = append(res.TopLevel, f)
 		}
@@ -99,8 +100,8 @@ func Scan(ctx context.Context, root string, maxDur time.Duration) (*Result, erro
 			res.Largest = append(res.Largest, f)
 		}
 	}
-	sort.Slice(res.TopLevel, func(i, j int) bool { return res.TopLevel[i].SizeGB > res.TopLevel[j].SizeGB })
-	sort.Slice(res.Largest, func(i, j int) bool { return res.Largest[i].SizeGB > res.Largest[j].SizeGB })
+	sort.Slice(res.TopLevel, func(i, j int) bool { return res.TopLevel[i].Bytes > res.TopLevel[j].Bytes })
+	sort.Slice(res.Largest, func(i, j int) bool { return res.Largest[i].Bytes > res.Largest[j].Bytes })
 	if len(res.TopLevel) > 20 {
 		res.TopLevel = res.TopLevel[:20]
 	}

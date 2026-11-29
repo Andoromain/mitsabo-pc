@@ -23,7 +23,7 @@ func TestScan(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(r.TopLevel) != 2 || r.TopLevel[0].Path != filepath.Join(root, "a") || r.TopLevel[0].SizeGB != 0 && r.TopLevel[0].Files != 2 {
+	if len(r.TopLevel) != 2 || r.TopLevel[0].Path != filepath.Join(root, "a") || r.TopLevel[0].Bytes != 4_000_000 || r.TopLevel[0].Files != 2 {
 		t.Fatalf("%+v", r.TopLevel)
 	}
 	if r.Files != 4 || r.Largest[0].Path != filepath.Join(root, "a", "x") {
