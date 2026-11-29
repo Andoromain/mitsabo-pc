@@ -25,7 +25,8 @@ import (
 	"github.com/Andoromain/mitsabo-pc/internal/tools"
 )
 
-const version = "0.1.0"
+// version est remplacée à la compilation par le workflow de release (-X main.version=…).
+var version = "0.1.0"
 
 var (
 	baseDir string

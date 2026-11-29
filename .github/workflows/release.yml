@@ -1,0 +1,49 @@
+name: Release
+
+# Deux façons de publier :
+# - Actions > Release > Run workflow, en saisissant la version (ex. v0.2)
+# - ou pousser un tag : git tag v0.2 && git push origin v0.2
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version à publier (ex. v0.2)'
+        required: true
+        default: 'v0.2'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ github.event.inputs.version || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Tests
+        run: go test ./...
+      - name: Build et paquet USB
+        run: |
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath \
+            -ldflags "-s -w -X main.version=${VERSION#v}" -o usb/mitsabo.exe ./cmd/mitsabo
+          rm -rf usb/skills && cp -r skills usb/skills && cp README.md usb/LISEZMOI.md
+          mkdir -p dist/mitsabo-pc
+          cp -r usb/. dist/mitsabo-pc/
+          (cd dist && zip -qr "mitsabo-pc-${VERSION}-usb.zip" mitsabo-pc)
+          cp usb/mitsabo.exe dist/
+          (cd dist && sha256sum mitsabo.exe "mitsabo-pc-${VERSION}-usb.zip" > SHA256SUMS.txt)
+      - name: Publier la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$VERSION" \
+            --target "$GITHUB_SHA" \
+            --title "Mitsabo PC $VERSION" \
+            --notes-file .github/release-notes.md \
+            "dist/mitsabo-pc-${VERSION}-usb.zip" dist/mitsabo.exe dist/SHA256SUMS.txt

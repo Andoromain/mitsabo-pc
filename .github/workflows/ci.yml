@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Tests Go + build Windows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Format
+        run: |
+          out=$(gofmt -l .)
+          if [ -n "$out" ]; then echo "Fichiers à formater :"; echo "$out"; exit 1; fi
+      - name: Vet
+        run: |
+          go vet ./...
+          GOOS=windows GOARCH=amd64 go vet ./...
+      - name: Tests
+        run: go test ./...
+      - name: Build mitsabo.exe
+        run: |
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o usb/mitsabo.exe ./cmd/mitsabo
+          rm -rf usb/skills && cp -r skills usb/skills && cp README.md usb/LISEZMOI.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mitsabo-pc-usb
+          path: usb/
+          retention-days: 14
+
+  windows:
+    name: Test réel sur Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Syntaxe des scripts PowerShell (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $errs = 0
+          Get-ChildItem internal\tools\scripts\*.ps1 | ForEach-Object {
+            $tokens = $null; $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$parseErrors) | Out-Null
+            foreach ($e in $parseErrors) {
+              $errs++
+              Write-Host "::error file=internal/tools/scripts/$($_.Name),line=$($e.Extent.StartLineNumber)::$($e.Message)"
+            }
+          }
+          if ($errs -gt 0) { exit 1 }
+          Write-Host "Scripts PowerShell : syntaxe OK"
+      - name: Build
+        run: |
+          go build -o usb/mitsabo.exe ./cmd/mitsabo
+          Copy-Item -Recurse skills usb/skills
+      - name: Diagnostic rapide sur le runner
+        shell: cmd
+        run: usb\mitsabo.exe diag < NUL
+      - name: Résultat de chaque outil
+        shell: powershell
+        run: |
+          $log = Get-ChildItem usb\logs\*.jsonl | Select-Object -First 1
+          if (-not $log) { Write-Host "::error::Aucun journal produit"; exit 1 }
+          $calls = Get-Content $log.FullName -Encoding UTF8 | ForEach-Object { $_ | ConvertFrom-Json }
+          $calls | Format-Table tool, status, duration_s, error -AutoSize | Out-String -Width 200 | Write-Host
+          $bad = @($calls | Where-Object { $_.status -ne 'ok' })
+          foreach ($c in $bad) { Write-Host "::warning::$($c.tool) : $($c.error) $($c.output)" }
+          $report = Get-ChildItem usb\rapports\*\*.html -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $report) { Write-Host "::error::Aucun rapport HTML produit"; exit 1 }
+          if ($bad.Count -gt 3) { Write-Host "::error::$($bad.Count) outils en échec"; exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rapport-windows-runner
+          path: |
+            usb/rapports/
+            usb/logs/
+          retention-days: 14

@@ -81,6 +81,11 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o u
 
 Aucune dépendance externe (Go 1.24+, bibliothèque standard uniquement).
 
+## GitHub Actions
+
+- **CI** (à chaque push sur `main`) : format, vet, tests, compilation de `mitsabo.exe` (artefact `mitsabo-pc-usb`), puis sur un runner Windows : vérification de la syntaxe des scripts PowerShell et exécution réelle du diagnostic rapide (artefact `rapport-windows-runner` avec le rapport HTML et le journal).
+- **Release** : onglet *Actions → Release → Run workflow*, saisir la nouvelle version (ex. `v0.2`). Le workflow compile, crée le zip de la clé et publie la release avec `mitsabo.exe`, `mitsabo-pc-<version>-usb.zip` et `SHA256SUMS.txt`. Pousser un tag `v*` déclenche la même chose.
+
 ## Architecture
 
 ```
