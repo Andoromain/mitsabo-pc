@@ -30,7 +30,7 @@
             </v-chip>
           </template>
           <template #item.enabled="{ item }">
-            <v-switch :model-value="item.enabled" color="success" hide-details density="compact" inset :loading="busy === item.name" @update:model-value="toggle(item)" />
+            <v-switch :model-value="item.enabled" color="success" hide-details density="compact" class="d-inline-flex" :loading="busy === item.name" @update:model-value="toggle(item)" />
           </template>
           <template #no-data>
             <EmptyState icon="mdi-rocket-launch-outline" title="Aucun programme au démarrage" />
@@ -93,8 +93,8 @@ const kpis = computed(() => [
 
 const headers = [
   { title: 'Programme', key: 'name' },
-  { title: 'Portée', key: 'location', width: 150 },
-  { title: 'Actif', key: 'enabled', width: 90, sortable: false },
+  { title: 'Portée', key: 'location', width: 180 },
+  { title: 'Actif', key: 'enabled', width: 90, sortable: false, align: 'center' },
 ]
 const scope = (loc) => (loc.startsWith('HKLM') ? 'Tous les utilisateurs' : loc === 'Common Startup' ? 'Dossier commun' : loc === 'Startup' ? 'Dossier utilisateur' : 'Utilisateur')
 
@@ -131,6 +131,6 @@ const bootOptions = computed(() =>
 
 <style scoped>
 .cmd {
-  max-width: 460px;
+  max-width: 380px;
 }
 </style>
