@@ -125,7 +125,7 @@ const unlocked = computed(() => store.info.unlocked)
 const waitingConfirm = computed(() => messages.value.some((m) => m.role === 'confirm' && m.answered === undefined))
 const actionsDone = computed(() => messages.value.filter((m) => m.role === 'tool' && m.action && m.status !== 'running'))
 const suggestions = ['Le PC est très lent', 'Le disque C: est plein', 'Le démarrage prend plusieurs minutes', 'Internet coupe souvent']
-const guards = ['44 outils intégrés, aucun accès libre au système', 'Chaque action est validée par vous', 'Point de restauration avant la première action', 'Processus et services système protégés', 'Tout est journalisé sur la clé']
+const guards = ['53 outils intégrés, aucun accès libre au système', 'Chaque action est validée par vous', 'Point de restauration avant la première action', 'Processus et services système protégés', 'Tout est journalisé sur la clé']
 
 const push = (m) => {
   messages.value.push(m)

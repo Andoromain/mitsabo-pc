@@ -47,7 +47,7 @@ Dans l'agent : `/rapport` (synthèse IA + rapport), `/quitter`, `/cout` (tokens 
 
 ## Sécurité
 
-- Le modèle n'a **pas de shell libre** : uniquement les 44 outils déclarés (25 lecture, 19 actions).
+- Le modèle n'a **pas de shell libre** : uniquement les 53 outils déclarés (30 lecture, 23 actions).
 - Chaque action demande une confirmation o/n. Un refus est transmis au modèle comme définitif.
 - Point de restauration créé automatiquement avant la première action (Windows en limite la création à un par 24 h : le point existant est alors signalé).
 - Entrées validées en Go : PID ≥ 5 et nom correspondant au PID, processus et services système protégés (lsass, csrss, svchost, RpcSs, WinDefend…), GUID, lettre de lecteur, cibles de nettoyage en liste fermée.
@@ -56,11 +56,11 @@ Dans l'agent : `/rapport` (synthèse IA + rapport), `/quitter`, `/cout` (tokens 
 
 ## Outils
 
-Lecture (25) : `get_system_info`, `get_top_processes`, `get_startup_items`, `get_disk_info`, `get_smart_details` (santé SMART façon CrystalDiskInfo, ATA et NVMe), `get_folder_sizes`, `get_cleanup_estimate`, `get_event_errors`, `get_failed_services`, `get_boot_performance`, `get_network_info`, `get_updates_security`, `get_pending_updates`, `get_power_plan`, `get_installed_programs`, `get_memory_info`, `get_temperatures`, `get_battery`, `battery_report`, `get_drivers`, `get_license_status` (lecture seule), `get_bsod_analysis`, `get_crash_dumps` et `get_crash_dumps_quick` (minidumps façon BlueScreenView + `!analyze -v`), `get_security_audit`.
+Lecture (30) : `get_system_info`, `get_top_processes`, `get_startup_items`, `get_disk_info`, `get_smart_details` (santé SMART façon CrystalDiskInfo, ATA et NVMe), `get_folder_sizes`, `get_cleanup_estimate`, `get_event_errors`, `get_failed_services`, `get_boot_performance`, `get_network_info`, `get_updates_security`, `get_pending_updates`, `get_power_plan`, `get_installed_programs`, `get_memory_info`, `get_temperatures`, `get_battery`, `battery_report`, `get_drivers`, `get_license_status` (lecture seule), `get_bsod_analysis`, `get_crash_dumps` et `get_crash_dumps_quick` (minidumps façon BlueScreenView + `!analyze -v`), `get_security_audit`, `get_wifi` (API WLAN native : signal, canal, voisins), `get_network_diagnostics`, `ping_test`, `get_network_connections`, `get_firewall_status`.
 
-Actions (19) : `create_restore_point`, `kill_process`, `disable_startup_item`, `enable_startup_item`, `clean_temp` (temporaires, Windows Update, optimisation de distribution, miniatures, rapports d'erreurs, cache navigateurs, vidages mémoire, corbeille), `restart_service`, `set_power_plan`, `run_sfc`, `run_dism`, `flush_dns`, `reset_network`, `schedule_chkdsk`, `disk_benchmark` (vitesse façon CrystalDiskMark), `schedule_memory_test`, `defender_update`, `defender_scan`, `install_updates`, `activate_windows` (activation officielle avec la clé du client ou la clé OEM du BIOS), `enable_minidumps`.
+Actions (23) : `create_restore_point`, `kill_process`, `disable_startup_item`, `enable_startup_item`, `clean_temp` (temporaires, Windows Update, optimisation de distribution, miniatures, rapports d'erreurs, cache navigateurs, vidages mémoire, corbeille), `restart_service`, `set_power_plan`, `run_sfc`, `run_dism`, `flush_dns`, `reset_network`, `schedule_chkdsk`, `disk_benchmark` (vitesse façon CrystalDiskMark), `schedule_memory_test`, `defender_update`, `defender_scan`, `install_updates`, `activate_windows` (activation officielle avec la clé du client ou la clé OEM du BIOS), `enable_minidumps`, `speed_test` (débit Cloudflare, données plafonnées), `renew_ip`, `set_dns`, `restart_adapter`.
 
-Skills : `pc-lent`, `disque-plein`, `demarrage-lent`, `ecran-bleu`, `disque-defaillant`, `logiciels-indesirables`.
+Skills : `pc-lent`, `disque-plein`, `demarrage-lent`, `ecran-bleu`, `disque-defaillant`, `logiciels-indesirables`, `internet-lent`.
 
 ## Analyse des écrans bleus
 

@@ -86,6 +86,8 @@ func (c *Client) Run(ctx context.Context, profile string) (*Result, error) {
 
 	// Informations sur la connexion (facultatif).
 	if req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.base()+"/meta", nil); err == nil {
+		req.Header.Set("User-Agent", "MitsaboPC")
+		req.Header.Set("Referer", "https://speed.cloudflare.com/")
 		if resp, err := hc.Do(req); err == nil {
 			var m struct {
 				ClientIP, AsOrganization, Colo, City, Country string
@@ -111,10 +113,27 @@ func (c *Client) Run(ctx context.Context, profile string) (*Result, error) {
 			GotFirstResponseByte: func() { first = time.Now() },
 		}
 		req, _ := http.NewRequestWithContext(httptrace.WithClientTrace(ctx, trace), http.MethodGet, c.base()+"/__down?bytes=0", nil)
+		req.Header.Set("User-Agent", "MitsaboPC")
 		resp, err := hc.Do(req)
 		if err != nil {
 			r.PingLoss++
 			continue
+		}
+		// Cloudflare indique le site de mesure et l'IP dans les en-têtes.
+		if h := resp.Header; i == 0 {
+			if r.ClientIP == "" {
+				r.ClientIP = h.Get("cf-meta-ip")
+			}
+			if r.Server == "Cloudflare" {
+				if city := h.Get("cf-meta-city"); city != "" {
+					r.Server = "Cloudflare " + city
+				} else if colo := h.Get("cf-meta-colo"); colo != "" {
+					r.Server = "Cloudflare " + colo
+				}
+			}
+			if r.Country == "" {
+				r.Country = h.Get("cf-meta-country")
+			}
 		}
 		io.Copy(io.Discard, resp.Body)
 		resp.Body.Close()

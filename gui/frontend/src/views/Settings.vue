@@ -35,7 +35,7 @@
           <v-list-item title="Dossier de travail" :subtitle="store.info.base_dir" />
           <v-list-item title="Machine" :subtitle="store.info.machine" />
           <v-list-item title="Sécurité">
-            <v-list-item-subtitle class="text-wrap">L'assistant n'a pas d'accès libre au système : il ne peut utiliser que les 44 outils intégrés, et chaque action est validée par le technicien. Un point de restauration est créé avant la première action.</v-list-item-subtitle>
+            <v-list-item-subtitle class="text-wrap">L'assistant n'a pas d'accès libre au système : il ne peut utiliser que les 53 outils intégrés, et chaque action est validée par le technicien. Un point de restauration est créé avant la première action.</v-list-item-subtitle>
           </v-list-item>
         </v-list>
       </v-card>

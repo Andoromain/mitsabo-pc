@@ -118,7 +118,8 @@
                 <v-btn color="secondary" variant="flat" :loading="store.loading.ping_test" @click="refresh('ping_test', pingTarget ? { target: pingTarget, count: 30 } : { count: 30 })">Tester</v-btn>
               </div>
               <template v-if="ping">
-                <apexchart type="line" :height="160" :options="pingOptions" :series="[{ name: 'Latence', data: ping.samples }]" />
+                <v-alert v-if="ping.received === 0" type="info" variant="tonal" density="compact" class="mb-3">Aucune réponse : le ping (ICMP) est peut-être bloqué par la cible ou par le réseau (entreprise, cloud). Tester la box ou une autre adresse.</v-alert>
+                <apexchart v-else type="line" :height="160" :options="pingOptions" :series="[{ name: 'Latence', data: ping.samples }]" />
                 <div class="d-flex flex-wrap ga-2">
                   <v-chip :color="ping.loss_pct >= 5 ? 'error' : ping.loss_pct > 0 ? 'warning' : 'success'" variant="tonal">{{ ping.loss_pct }} % de pertes</v-chip>
                   <v-chip variant="tonal">moy. {{ fmt(ping.avg_ms) }} ms</v-chip>
@@ -167,8 +168,8 @@
           <v-col cols="12">
             <v-card>
               <CardTitle title="Chemin jusqu'à Internet (traceroute vers 1.1.1.1)" icon="mdi-map-marker-path" />
-              <apexchart v-if="diag.traceroute?.length" type="bar" :height="240" :options="traceOptions" :series="[{ name: 'Latence', data: diag.traceroute.map((h) => h.ms ?? 0) }]" class="px-2" />
-              <EmptyState v-else icon="mdi-map-marker-off" title="Traceroute indisponible" />
+              <apexchart v-if="traceOk" type="bar" :height="240" :options="traceOptions" :series="[{ name: 'Latence', data: diag.traceroute.map((h) => h.ms ?? 0) }]" class="px-2" />
+              <EmptyState v-else icon="mdi-map-marker-off" title="Traceroute sans réponse" text="Les routeurs ne répondent pas au ping (ICMP bloqué par le réseau) : cela n'empêche pas Internet de fonctionner." />
             </v-card>
           </v-col>
         </template>
@@ -287,6 +288,7 @@ const ping = computed(() => store.results.ping_test)
 const diag = computed(() => store.results.get_network_diagnostics)
 const conns = computed(() => store.results.get_network_connections)
 const fw = computed(() => store.results.get_firewall_status)
+const traceOk = computed(() => (diag.value?.traceroute || []).some((h) => h.ip && h.ip !== '0.0.0.0'))
 const fwOff = computed(() => (fw.value?.profiles || []).some((p) => !p.enabled))
 
 const sigColor = computed(() => {

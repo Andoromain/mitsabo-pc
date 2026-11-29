@@ -55,7 +55,7 @@
      "name": "Msft Virtual Disk",
      "media": "Unspecified",
      "bus": "SAS",
-     "size_gb": 150,
+     "size_gb": 75,
      "health": "Healthy",
      "status": "OK",
      "temperature_c": 0,
@@ -68,7 +68,7 @@
      "name": "Msft Virtual Disk",
      "media": "Unspecified",
      "bus": "SAS",
-     "size_gb": 75,
+     "size_gb": 150,
      "health": "Healthy",
      "status": "OK",
      "temperature_c": 0,
@@ -110,7 +110,7 @@
      "id": 7000,
      "log": "System",
      "count": 2,
-     "last": "2026-11-29T16:57:12",
+     "last": "2026-11-29T17:32:18",
      "message": "The Microsoft Edge Update Service (edgeupdate) service failed to start due to the following error: The system cannot find the file specified."
     },
     {
@@ -118,7 +118,7 @@
      "id": 16398,
      "log": "Application",
      "count": 2,
-     "last": "2026-11-29T16:55:24",
+     "last": "2026-11-29T17:30:29",
      "message": "Error occured during grace period 0x80070490 at No grace timer found."
     },
     {
@@ -134,7 +134,7 @@
      "id": 51,
      "log": "System",
      "count": 1,
-     "last": "2026-11-29T16:55:02",
+     "last": "2026-11-29T17:30:08",
      "message": "Failed NetVsc VF association with VfSerialNumber (1) FailureReason (Unknown.) Status (The object was not found.)"
     },
     {
@@ -142,7 +142,7 @@
      "id": 46,
      "log": "System",
      "count": 1,
-     "last": "2026-11-29T16:54:52",
+     "last": "2026-11-29T17:29:59",
      "message": "Crash dump initialization failed!"
     }
    ],
@@ -253,28 +253,28 @@
      "description": "Mellanox ConnectX-4 Lx Virtual Ethernet Adapter",
      "speed": "50 Gbps",
      "media": "802.3",
-     "mac": "E4-FA-DE-1A-72-2A"
-    },
-    {
-     "name": "Ethernet 4",
-     "description": "Microsoft Hyper-V Network Adapter #4",
-     "speed": "50 Gbps",
-     "media": "802.3",
-     "mac": "E4-FA-DE-1A-72-2A"
+     "mac": "00-0D-3A-C6-50-25"
     },
     {
      "name": "vEthernet (nat)",
      "description": "Hyper-V Virtual Ethernet Adapter",
      "speed": "10 Gbps",
      "media": "802.3",
-     "mac": "00-15-5D-83-DB-78"
+     "mac": "00-15-5D-10-0F-D2"
+    },
+    {
+     "name": "Ethernet 4",
+     "description": "Microsoft Hyper-V Network Adapter #4",
+     "speed": "50 Gbps",
+     "media": "802.3",
+     "mac": "00-0D-3A-C6-50-25"
     }
    ],
    "ip_config": [
     {
      "interface": "Ethernet 4",
      "ipv4": [
-      "10.1.0.28"
+      "10.1.0.101"
      ],
      "gateway": [
       "10.1.0.1"
@@ -298,7 +298,7 @@
    ],
    "dns_resolve": {
     "ok": true,
-    "ms": 26
+    "ms": 30
    },
    "proxy_enabled": false,
    "proxy_server": null
@@ -339,9 +339,9 @@
   "get_security_audit": {
    "suspicious_tasks": [],
    "hosts_entries": [
-    "10.1.0.28 runnervmop6rv.pcrdjttius1end2soduquae4qh.phxx.internal.cloudapp.net runnervmop6rv"
+    "10.1.0.101 runnervmop6rv.03zzheqq2t0udbvicjthkcc43d.xx.internal.cloudapp.net runnervmop6rv"
    ],
-   "hosts_modified": "2026-11-29T16:56:26",
+   "hosts_modified": "2026-11-29T17:31:32",
    "browser_extensions": [],
    "note": "Indices à vérifier, pas une détection antivirus. Une tâche signalée peut être légitime."
   },
@@ -447,7 +447,7 @@
    "cpu": "AMD EPYC 7763 64-Core Processor",
    "cores": 1,
    "threads": 2,
-   "cpu_load_pct": 13,
+   "cpu_load_pct": 8,
    "gpu": [
     "Microsoft Hyper-V Video"
    ],
@@ -455,7 +455,7 @@
    "ram_free_gb": 5.4,
    "ram_used_pct": 32,
    "uptime_hours": 0.1,
-   "last_boot": "2026-11-29T16:54:51",
+   "last_boot": "2026-11-29T17:29:59",
    "is_admin": true
   },
   "get_temperatures": {
@@ -467,16 +467,24 @@
   "get_top_processes": {
    "by_cpu": [
     {
-     "name": "svchost#38",
-     "pid": 2500,
+     "name": "WindowsTerminal",
+     "pid": 1516,
+     "cpu_pct": 6,
+     "ram_mb": 14,
+     "io_kbps": 0,
+     "path": "C:\\Program Files\\WindowsApps\\Microsoft.WindowsTerminal_1.23.20211.0_x64__8wekyb3d8bbwe\\WindowsTerminal.exe"
+    },
+    {
+     "name": "svchost#39",
+     "pid": 3024,
      "cpu_pct": 0,
      "ram_mb": 2,
      "io_kbps": 0,
      "path": "C:\\Windows\\system32\\svchost.exe"
     },
     {
-     "name": "svchost#37",
-     "pid": 2264,
+     "name": "svchost#41",
+     "pid": 3340,
      "cpu_pct": 0,
      "ram_mb": 1,
      "io_kbps": 0,
@@ -484,55 +492,55 @@
     },
     {
      "name": "svchost#40",
-     "pid": 3144,
+     "pid": 3112,
      "cpu_pct": 0,
      "ram_mb": 2,
      "io_kbps": 0,
      "path": "C:\\Windows\\System32\\svchost.exe"
     },
     {
-     "name": "svchost#39",
-     "pid": 912,
+     "name": "svchost#38",
+     "pid": 2572,
      "cpu_pct": 0,
      "ram_mb": 2,
      "io_kbps": 0,
      "path": "C:\\Windows\\system32\\svchost.exe"
     },
     {
+     "name": "svchost#35",
+     "pid": 2964,
+     "cpu_pct": 0,
+     "ram_mb": 2,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\System32\\svchost.exe"
+    },
+    {
      "name": "svchost#34",
-     "pid": 2884,
+     "pid": 2892,
      "cpu_pct": 0,
      "ram_mb": 9,
      "io_kbps": 0,
      "path": "C:\\Windows\\system32\\svchost.exe"
     },
     {
-     "name": "svchost#33",
-     "pid": 2836,
+     "name": "svchost#37",
+     "pid": 3028,
      "cpu_pct": 0,
      "ram_mb": 1,
-     "io_kbps": 0,
-     "path": "C:\\Windows\\system32\\svchost.exe"
-    },
-    {
-     "name": "svchost#36",
-     "pid": 3016,
-     "cpu_pct": 0,
-     "ram_mb": 2,
      "io_kbps": 0,
      "path": "C:\\Windows\\System32\\svchost.exe"
     },
     {
-     "name": "svchost#35",
-     "pid": 2928,
+     "name": "svchost#36",
+     "pid": 2972,
      "cpu_pct": 0,
      "ram_mb": 1,
      "io_kbps": 0,
      "path": "C:\\Windows\\system32\\svchost.exe"
     },
     {
-     "name": "svchost#41",
-     "pid": 3292,
+     "name": "svchost#48",
+     "pid": 3616,
      "cpu_pct": 0,
      "ram_mb": 1,
      "io_kbps": 0,
@@ -540,49 +548,41 @@
     },
     {
      "name": "svchost#47",
-     "pid": 3560,
+     "pid": 3564,
      "cpu_pct": 0,
      "ram_mb": 3,
      "io_kbps": 0,
      "path": "C:\\Windows\\system32\\svchost.exe"
     },
     {
+     "name": "svchost#50",
+     "pid": 3704,
+     "cpu_pct": 0,
+     "ram_mb": 1,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\System32\\svchost.exe"
+    },
+    {
+     "name": "svchost#49",
+     "pid": 3672,
+     "cpu_pct": 0,
+     "ram_mb": 1,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\svchost.exe"
+    },
+    {
      "name": "svchost#46",
-     "pid": 3540,
+     "pid": 3552,
      "cpu_pct": 0,
      "ram_mb": 2,
      "io_kbps": 0,
      "path": "C:\\Windows\\System32\\svchost.exe"
     },
     {
-     "name": "svchost#49",
-     "pid": 3648,
-     "cpu_pct": 0,
-     "ram_mb": 1,
-     "io_kbps": 0,
-     "path": "C:\\Windows\\System32\\svchost.exe"
-    },
-    {
-     "name": "svchost#48",
-     "pid": 3604,
-     "cpu_pct": 0,
-     "ram_mb": 1,
-     "io_kbps": 0,
-     "path": "C:\\Windows\\system32\\svchost.exe"
-    },
-    {
      "name": "svchost#43",
-     "pid": 3352,
+     "pid": 3360,
      "cpu_pct": 0,
-     "ram_mb": 10,
-     "io_kbps": 0,
-     "path": "C:\\Windows\\system32\\svchost.exe"
-    },
-    {
-     "name": "svchost#42",
-     "pid": 3340,
-     "cpu_pct": 0,
-     "ram_mb": 3,
+     "ram_mb": 8,
      "io_kbps": 0,
      "path": "C:\\Windows\\system32\\svchost.exe"
     }
@@ -590,15 +590,15 @@
    "by_ram": [
     {
      "name": "MsMpEng",
-     "pid": 3872,
+     "pid": 3820,
      "cpu_pct": 0,
-     "ram_mb": 129,
+     "ram_mb": 130,
      "io_kbps": 0,
      "path": null
     },
     {
      "name": "powershell",
-     "pid": 6668,
+     "pid": 1116,
      "cpu_pct": 0,
      "ram_mb": 46,
      "io_kbps": 0,
@@ -606,31 +606,31 @@
     },
     {
      "name": "WmiPrvSE",
-     "pid": 5968,
+     "pid": 1472,
      "cpu_pct": 0,
-     "ram_mb": 46,
+     "ram_mb": 45,
      "io_kbps": 0,
      "path": "C:\\Windows\\system32\\wbem\\wmiprvse.exe"
     },
     {
-     "name": "Runner.Worker",
-     "pid": 2808,
-     "cpu_pct": 0,
-     "ram_mb": 38,
-     "io_kbps": 1,
-     "path": "C:\\actions-runner\\cached\\2.338.2\\bin\\Runner.Worker.exe"
-    },
-    {
      "name": "WaAppAgent",
-     "pid": 3596,
+     "pid": 3592,
      "cpu_pct": 0,
      "ram_mb": 37,
      "io_kbps": 0,
      "path": "C:\\WindowsAzure\\GuestAgent_2.7.41491.1243_2026-11-23_210315\\WaAppAgent.exe"
     },
     {
+     "name": "Runner.Worker",
+     "pid": 5672,
+     "cpu_pct": 0,
+     "ram_mb": 37,
+     "io_kbps": 0,
+     "path": "C:\\actions-runner\\cached\\2.338.2\\bin\\Runner.Worker.exe"
+    },
+    {
      "name": "StartMenuExperienceHost",
-     "pid": 7464,
+     "pid": 7416,
      "cpu_pct": 0,
      "ram_mb": 33,
      "io_kbps": 0,
@@ -645,24 +645,24 @@
      "path": null
     },
     {
-     "name": "SearchHost",
-     "pid": 7492,
-     "cpu_pct": 0,
-     "ram_mb": 30,
-     "io_kbps": 0,
-     "path": "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchHost.exe"
-    },
-    {
      "name": "explorer",
-     "pid": 6332,
+     "pid": 6068,
      "cpu_pct": 0,
      "ram_mb": 29,
      "io_kbps": 0,
      "path": "C:\\Windows\\Explorer.EXE"
     },
     {
+     "name": "SearchHost",
+     "pid": 7424,
+     "cpu_pct": 0,
+     "ram_mb": 29,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchHost.exe"
+    },
+    {
      "name": "dwm",
-     "pid": 6504,
+     "pid": 6480,
      "cpu_pct": 0,
      "ram_mb": 28,
      "io_kbps": 0,
@@ -670,7 +670,7 @@
     },
     {
      "name": "WindowsAzureGuestAgent",
-     "pid": 3912,
+     "pid": 3868,
      "cpu_pct": 0,
      "ram_mb": 24,
      "io_kbps": 0,
@@ -678,49 +678,57 @@
     },
     {
      "name": "svchost#56",
-     "pid": 4792,
+     "pid": 4916,
      "cpu_pct": 0,
-     "ram_mb": 20,
-     "io_kbps": 0,
-     "path": null
-    },
-    {
-     "name": "Registry",
-     "pid": 112,
-     "cpu_pct": 0,
-     "ram_mb": 18,
+     "ram_mb": 19,
      "io_kbps": 0,
      "path": null
     },
     {
      "name": "Runner.Listener",
-     "pid": 5464,
+     "pid": 5920,
      "cpu_pct": 0,
-     "ram_mb": 18,
+     "ram_mb": 19,
      "io_kbps": 0,
      "path": "C:\\actions-runner\\cached\\2.338.2\\bin\\Runner.Listener.exe"
     },
     {
-     "name": "svchost#24",
-     "pid": 2388,
+     "name": "svchost#23",
+     "pid": 2276,
      "cpu_pct": 0,
-     "ram_mb": 18,
+     "ram_mb": 17,
      "io_kbps": 0,
      "path": "C:\\Windows\\System32\\svchost.exe"
+    },
+    {
+     "name": "dockerd",
+     "pid": 3508,
+     "cpu_pct": 0,
+     "ram_mb": 15,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\dockerd.exe"
     }
    ],
    "by_io": [
     {
-     "name": "Runner.Worker",
-     "pid": 2808,
+     "name": "svchost#38",
+     "pid": 2572,
      "cpu_pct": 0,
-     "ram_mb": 38,
-     "io_kbps": 1,
-     "path": "C:\\actions-runner\\cached\\2.338.2\\bin\\Runner.Worker.exe"
+     "ram_mb": 2,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\system32\\svchost.exe"
+    },
+    {
+     "name": "svchost#37",
+     "pid": 3028,
+     "cpu_pct": 0,
+     "ram_mb": 1,
+     "io_kbps": 0,
+     "path": "C:\\Windows\\System32\\svchost.exe"
     },
     {
      "name": "svchost#40",
-     "pid": 3144,
+     "pid": 3112,
      "cpu_pct": 0,
      "ram_mb": 2,
      "io_kbps": 0,
@@ -728,7 +736,7 @@
     },
     {
      "name": "svchost#39",
-     "pid": 912,
+     "pid": 3024,
      "cpu_pct": 0,
      "ram_mb": 2,
      "io_kbps": 0,
@@ -736,19 +744,11 @@
     },
     {
      "name": "svchost#34",
-     "pid": 2884,
+     "pid": 2892,
      "cpu_pct": 0,
      "ram_mb": 9,
      "io_kbps": 0,
      "path": "C:\\Windows\\system32\\svchost.exe"
-    },
-    {
-     "name": "svchost#41",
-     "pid": 3292,
-     "cpu_pct": 0,
-     "ram_mb": 1,
-     "io_kbps": 0,
-     "path": "C:\\Windows\\System32\\svchost.exe"
     }
    ],
    "process_count": 142
@@ -781,10 +781,190 @@
     "quick_scan_age_days": 4294967295
    },
    "antivirus_products": []
+  },
+  "get_firewall_status": {
+   "profiles": [
+    {
+     "profile": "Domain",
+     "enabled": true,
+     "inbound": "NotConfigured",
+     "outbound": "NotConfigured"
+    },
+    {
+     "profile": "Private",
+     "enabled": true,
+     "inbound": "NotConfigured",
+     "outbound": "NotConfigured"
+    },
+    {
+     "profile": "Public",
+     "enabled": true,
+     "inbound": "NotConfigured",
+     "outbound": "NotConfigured"
+    }
+   ],
+   "active_networks": [
+    {
+     "interface": "Ethernet 4",
+     "network": "Network",
+     "category": "Public"
+    }
+   ],
+   "third_party": [],
+   "inbound_allow_rules": 100
+  },
+  "get_wifi": {
+   "available": true,
+   "connections": [
+    {
+     "adapter": "Intel(R) Wi-Fi 6 AX201 160MHz",
+     "state": "connectée",
+     "profile": "Maison",
+     "ssid": "EXEMPLE-Box-Client",
+     "bssid": "34:2C:C4:5A:10:01",
+     "signal_pct": 48,
+     "rssi_dbm": -71,
+     "channel": 6,
+     "band": "2,4 GHz",
+     "standard": "Wi-Fi 4 (802.11n)",
+     "rx_mbps": 144,
+     "tx_mbps": 72,
+     "security": "WPA2-Personnel",
+     "cipher": "AES-CCMP"
+    }
+   ],
+   "networks": [
+    {
+     "ssid": "Voisin-Telma",
+     "bssid": "01:00:00:00:00:01",
+     "rssi_dbm": -58,
+     "quality_pct": 0,
+     "channel": 6,
+     "band": "2,4 GHz",
+     "standard": "Wi-Fi 4 (802.11n)",
+     "freq_mhz": 2437,
+     "connected": false
+    },
+    {
+     "ssid": "Voisin-Orange",
+     "bssid": "01:00:00:00:00:02",
+     "rssi_dbm": -63,
+     "quality_pct": 0,
+     "channel": 7,
+     "band": "2,4 GHz",
+     "standard": "Wi-Fi 4 (802.11n)",
+     "freq_mhz": 2442,
+     "connected": false
+    },
+    {
+     "ssid": "Voisin-Airtel",
+     "bssid": "01:00:00:00:00:03",
+     "rssi_dbm": -69,
+     "quality_pct": 0,
+     "channel": 5,
+     "band": "2,4 GHz",
+     "standard": "Wi-Fi 4 (802.11n)",
+     "freq_mhz": 2432,
+     "connected": false
+    },
+    {
+     "ssid": "EXEMPLE-Box-Client",
+     "bssid": "34:2C:C4:5A:10:01",
+     "rssi_dbm": -71,
+     "quality_pct": 48,
+     "channel": 6,
+     "band": "2,4 GHz",
+     "standard": "Wi-Fi 4 (802.11n)",
+     "freq_mhz": 2437,
+     "connected": true
+    },
+    {
+     "ssid": "Imprimante-HP",
+     "bssid": "01:00:00:00:00:04",
+     "rssi_dbm": -74,
+     "quality_pct": 0,
+     "channel": 9,
+     "band": "2,4 GHz",
+     "standard": "Wi-Fi 4 (802.11n)",
+     "freq_mhz": 2452,
+     "connected": false
+    },
+    {
+     "ssid": "EXEMPLE-Box-Client",
+     "bssid": "34:2C:C4:5A:10:02",
+     "rssi_dbm": -76,
+     "quality_pct": 40,
+     "channel": 44,
+     "band": "5 GHz",
+     "standard": "Wi-Fi 5 (802.11ac)",
+     "freq_mhz": 5220,
+     "connected": false
+    },
+    {
+     "ssid": "Voisin-5G",
+     "bssid": "01:00:00:00:00:06",
+     "rssi_dbm": -79,
+     "quality_pct": 0,
+     "channel": 100,
+     "band": "5 GHz",
+     "standard": "Wi-Fi 4 (802.11n)",
+     "freq_mhz": 5500,
+     "connected": false
+    },
+    {
+     "ssid": "Bureau-Rdc",
+     "bssid": "01:00:00:00:00:05",
+     "rssi_dbm": -81,
+     "quality_pct": 0,
+     "channel": 1,
+     "band": "2,4 GHz",
+     "standard": "Wi-Fi 4 (802.11n)",
+     "freq_mhz": 2412,
+     "connected": false
+    },
+    {
+     "ssid": "Cafe-Wifi",
+     "bssid": "01:00:00:00:00:08",
+     "rssi_dbm": -84,
+     "quality_pct": 0,
+     "channel": 12,
+     "band": "2,4 GHz",
+     "standard": "Wi-Fi 4 (802.11n)",
+     "freq_mhz": 2467,
+     "connected": false
+    },
+    {
+     "ssid": "",
+     "bssid": "01:00:00:00:00:07",
+     "rssi_dbm": -88,
+     "quality_pct": 0,
+     "channel": 11,
+     "band": "2,4 GHz",
+     "standard": "Wi-Fi 4 (802.11n)",
+     "freq_mhz": 2462,
+     "connected": false
+    }
+   ],
+   "channel_usage": {
+    "2,4 GHz · canal 1": 1,
+    "2,4 GHz · canal 11": 1,
+    "2,4 GHz · canal 12": 1,
+    "2,4 GHz · canal 5": 1,
+    "2,4 GHz · canal 6": 2,
+    "2,4 GHz · canal 7": 1,
+    "2,4 GHz · canal 9": 1,
+    "5 GHz · canal 100": 1,
+    "5 GHz · canal 44": 1
+   },
+   "advice": [
+    "Signal moyen (48 %) : suffisant pour naviguer, limite pour la visio et les gros téléchargements.",
+    "Canal 6 encombré (4 réseaux voisins sur des canaux qui se chevauchent) : régler la box sur le canal 1, ou passer en 5 GHz.",
+    "La box émet aussi en 5 GHz : s'y connecter donne souvent un débit bien supérieur (portée plus courte)."
+   ]
   }
  },
  "snapshot": {
-  "date": "2026-11-29T17:00:54.4916667Z",
+  "date": "2026-11-29T17:35:33.3909439Z",
   "machine": "runnervmop6rv",
   "mode": "Diagnostic rapide",
   "alerts": [
@@ -1542,6 +1722,391 @@
    "rand4k_write_iops": 173.8,
    "unbuffered": true,
    "duration_s": 10.9
+  },
+  "speed_test": {
+   "profile": "léger",
+   "download_mbps": 1035.4,
+   "upload_mbps": 737.9,
+   "ping_ms": 31.8,
+   "jitter_ms": 3,
+   "ping_failures": 0,
+   "data_used_mb": 73.4,
+   "server": "Cloudflare",
+   "duration_s": 1.2,
+   "rating": "Excellente",
+   "advice": null
+  },
+  "ping_test": {
+   "target": "1.1.1.1",
+   "sent": 15,
+   "received": 0,
+   "loss_pct": 100,
+   "min_ms": null,
+   "avg_ms": null,
+   "max_ms": null,
+   "jitter_ms": null,
+   "samples": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "get_network_diagnostics": {
+   "interface": "Ethernet 4",
+   "dns": [
+    {
+     "server": "DNS actuel (168.63.129.16)",
+     "ok": 3,
+     "failed": 0,
+     "avg_ms": 19
+    },
+    {
+     "server": "Cloudflare 1.1.1.1",
+     "ok": 3,
+     "failed": 0,
+     "avg_ms": 8
+    },
+    {
+     "server": "Google 8.8.8.8",
+     "ok": 3,
+     "failed": 0,
+     "avg_ms": 39
+    }
+   ],
+   "ports": [
+    {
+     "service": "Web sécurisé (HTTPS)",
+     "host": "www.microsoft.com",
+     "port": 443,
+     "ok": true
+    },
+    {
+     "service": "Web (HTTP)",
+     "host": "www.microsoft.com",
+     "port": 80,
+     "ok": true
+    },
+    {
+     "service": "Messagerie (IMAP)",
+     "host": "outlook.office365.com",
+     "port": 993,
+     "ok": true
+    }
+   ],
+   "gateway": {
+    "gateway": "10.1.0.1",
+    "sent": 10,
+    "received": 0,
+    "loss_pct": 100,
+    "avg_ms": null
+   },
+   "traceroute": [
+    {
+     "hop": 1,
+     "ip": "0.0.0.0",
+     "ms": null
+    },
+    {
+     "hop": 2,
+     "ip": "0.0.0.0",
+     "ms": null
+    },
+    {
+     "hop": 3,
+     "ip": "0.0.0.0",
+     "ms": null
+    },
+    {
+     "hop": 4,
+     "ip": "0.0.0.0",
+     "ms": null
+    },
+    {
+     "hop": 5,
+     "ip": "0.0.0.0",
+     "ms": null
+    },
+    {
+     "hop": 6,
+     "ip": "0.0.0.0",
+     "ms": null
+    },
+    {
+     "hop": 7,
+     "ip": "0.0.0.0",
+     "ms": null
+    },
+    {
+     "hop": 8,
+     "ip": "0.0.0.0",
+     "ms": null
+    },
+    {
+     "hop": 9,
+     "ip": "0.0.0.0",
+     "ms": null
+    },
+    {
+     "hop": 10,
+     "ip": "0.0.0.0",
+     "ms": null
+    },
+    {
+     "hop": 11,
+     "ip": "0.0.0.0",
+     "ms": null
+    },
+    {
+     "hop": 12,
+     "ip": "0.0.0.0",
+     "ms": null
+    },
+    {
+     "hop": 13,
+     "ip": "0.0.0.0",
+     "ms": null
+    },
+    {
+     "hop": 14,
+     "ip": "0.0.0.0",
+     "ms": null
+    },
+    {
+     "hop": 15,
+     "ip": "0.0.0.0",
+     "ms": null
+    }
+   ]
+  },
+  "get_network_connections": {
+   "established": 21,
+   "by_process": [
+    {
+     "process": "svchost",
+     "pid": 1120,
+     "count": 6,
+     "remotes": [
+      "151.101.22.172:80",
+      "184.28.149.124:443",
+      "72.154.7.108:443"
+     ],
+     "path": null
+    },
+    {
+     "process": "WindowsAzureGuestAgent",
+     "pid": 3868,
+     "count": 2,
+     "remotes": [
+      "168.63.129.16:80",
+      "168.63.129.16:32526"
+     ],
+     "path": "C:\\WindowsAzure\\GuestAgent_2.7.41491.1243_2026-11-23_210315\\WindowsAzureGuestAgent.exe"
+    },
+    {
+     "process": "svchost",
+     "pid": 3908,
+     "count": 2,
+     "remotes": [
+      "20.59.87.227:443"
+     ],
+     "path": "C:\\Windows\\system32\\svchost.exe"
+    },
+    {
+     "process": "StartMenuExperienceHost",
+     "pid": 7416,
+     "count": 2,
+     "remotes": [
+      "52.110.2.36:443",
+      "52.110.2.6:443"
+     ],
+     "path": "C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe"
+    },
+    {
+     "process": "WaAppAgent",
+     "pid": 3592,
+     "count": 2,
+     "remotes": [
+      "168.63.129.16:80",
+      "168.63.129.16:32526"
+     ],
+     "path": "C:\\WindowsAzure\\GuestAgent_2.7.41491.1243_2026-11-23_210315\\WaAppAgent.exe"
+    },
+    {
+     "process": "Runner.Listener",
+     "pid": 5920,
+     "count": 2,
+     "remotes": [
+      "20.85.130.105:443"
+     ],
+     "path": "C:\\actions-runner\\cached\\2.338.2\\bin\\Runner.Listener.exe"
+    },
+    {
+     "process": "Runner.Worker",
+     "pid": 5672,
+     "count": 2,
+     "remotes": [
+      "20.85.130.105:443",
+      "140.82.114.22:443"
+     ],
+     "path": "C:\\actions-runner\\cached\\2.338.2\\bin\\Runner.Worker.exe"
+    },
+    {
+     "process": "provjobd.exe1524080765",
+     "pid": 6624,
+     "count": 1,
+     "remotes": [
+      "140.82.113.24:443"
+     ],
+     "path": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\provjobd.exe1524080765"
+    },
+    {
+     "process": "hosted-compute-agent",
+     "pid": 6008,
+     "count": 1,
+     "remotes": [
+      "140.82.112.24:443"
+     ],
+     "path": "C:\\ProgramData\\GitHub\\HostedComputeAgent\\hosted-compute-agent"
+    },
+    {
+     "process": "MpDefenderCoreService",
+     "pid": 3544,
+     "count": 1,
+     "remotes": [
+      "74.151.238.97:443"
+     ],
+     "path": null
+    }
+   ],
+   "listening": [
+    {
+     "port": 22,
+     "address": "::",
+     "process": "sshd"
+    },
+    {
+     "port": 53,
+     "address": "172.29.80.1",
+     "process": "dockerd"
+    },
+    {
+     "port": 80,
+     "address": "::",
+     "process": "System"
+    },
+    {
+     "port": 135,
+     "address": "::",
+     "process": "svchost"
+    },
+    {
+     "port": 139,
+     "address": "172.29.80.1",
+     "process": "System"
+    },
+    {
+     "port": 445,
+     "address": "::",
+     "process": "System"
+    },
+    {
+     "port": 1801,
+     "address": "::",
+     "process": "mqsvc"
+    },
+    {
+     "port": 2103,
+     "address": "::",
+     "process": "mqsvc"
+    },
+    {
+     "port": 2105,
+     "address": "0.0.0.0",
+     "process": "mqsvc"
+    },
+    {
+     "port": 2107,
+     "address": "0.0.0.0",
+     "process": "mqsvc"
+    },
+    {
+     "port": 2179,
+     "address": "::",
+     "process": "vmms"
+    },
+    {
+     "port": 3389,
+     "address": "0.0.0.0",
+     "process": "svchost"
+    },
+    {
+     "port": 5985,
+     "address": "::",
+     "process": "System"
+    },
+    {
+     "port": 5986,
+     "address": "::",
+     "process": "System"
+    },
+    {
+     "port": 47001,
+     "address": "::",
+     "process": "System"
+    },
+    {
+     "port": 49664,
+     "address": "0.0.0.0",
+     "process": "lsass"
+    },
+    {
+     "port": 49665,
+     "address": "0.0.0.0",
+     "process": "wininit"
+    },
+    {
+     "port": 49666,
+     "address": "0.0.0.0",
+     "process": "svchost"
+    },
+    {
+     "port": 49667,
+     "address": "::",
+     "process": "svchost"
+    },
+    {
+     "port": 49668,
+     "address": "::",
+     "process": "svchost"
+    },
+    {
+     "port": 49670,
+     "address": "0.0.0.0",
+     "process": "spoolsv"
+    },
+    {
+     "port": 49671,
+     "address": "::",
+     "process": "mqsvc"
+    },
+    {
+     "port": 49678,
+     "address": "::",
+     "process": "services"
+    }
+   ]
   }
  },
  "examples": {
