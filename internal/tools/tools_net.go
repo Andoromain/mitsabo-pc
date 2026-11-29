@@ -52,7 +52,7 @@ func init() {
 
 	// ---------------- ACTIONS ----------------
 	register(&Tool{Name: "speed_test", Label: "Test de débit Internet", Kind: Action, Timeout: 2 * time.Minute,
-		Description: "Mesure le débit descendant et montant, la latence et la gigue (serveurs Cloudflare). Profil « leger » : 20 à 60 Mo de données ; « complet » : 100 à 400 Mo. Consomme du forfait : préférer « leger » sur une connexion limitée.",
+		Description: "Mesure le débit descendant et montant, la latence et la gigue (serveurs Cloudflare). Profil « leger » : 70 Mo de données au maximum ; « complet » : 400 Mo au maximum. Consomme du forfait : préférer « leger » sur une connexion limitée.",
 		Schema:      obj(map[string]any{"profile": map[string]any{"type": "string", "enum": []string{"leger", "complet"}}}),
 		native: func(ctx context.Context, in map[string]any) (string, error) {
 			r, err := (&speedtest.Client{}).Run(ctx, getString(in, "profile"))

@@ -9,7 +9,7 @@ description: Internet lent, coupures, Wi-Fi qui décroche, pages qui ne chargent
 2. get_network_info : cartes actives, IP, passerelle, DNS, proxy.
 3. ping_test (vers la box, 30 pings) : pertes et gigue sur le réseau local.
 4. get_network_diagnostics : DNS comparés, ports, traceroute.
-5. speed_test profil « leger » (demander d'abord : consomme 20 à 60 Mo de forfait).
+5. speed_test profil « leger » (demander d'abord : consomme jusqu'à 70 Mo de forfait).
 6. get_network_connections : programme qui sature la connexion (mises à jour, cloud, torrent).
 
 ## 2. Interprétation

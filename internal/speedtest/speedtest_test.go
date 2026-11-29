@@ -42,7 +42,7 @@ func fakeServer() *httptest.Server {
 func TestRun(t *testing.T) {
 	srv := fakeServer()
 	defer srv.Close()
-	Profiles["test"] = Profile{"test", 1 << 20, 256 << 10, 1.5, 1.2, 2}
+	Profiles["test"] = Profile{"test", 1 << 20, 256 << 10, 1.5, 1.2, 2, 0, 0}
 	c := &Client{BaseURL: srv.URL}
 	r, err := c.Run(context.Background(), "test")
 	if err != nil {
@@ -58,5 +58,20 @@ func TestUnreachable(t *testing.T) {
 	c := &Client{BaseURL: "http://127.0.0.1:1"}
 	if _, err := c.Run(context.Background(), "leger"); err == nil {
 		t.Fatal("erreur attendue")
+	}
+}
+
+func TestDataCap(t *testing.T) {
+	srv := fakeServer()
+	defer srv.Close()
+	// Plafond de 3 Mo en réception et 1 Mo en envoi sur 3 s.
+	Profiles["cap"] = Profile{"cap", 1 << 20, 256 << 10, 3, 2, 3, 3 << 20, 1 << 20}
+	r, err := (&Client{BaseURL: srv.URL}).Run(context.Background(), "cap")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Une requête en cours peut finir : on tolère un dépassement d'un bloc par flux.
+	if r.DataUsedMB > 9 {
+		t.Fatalf("plafond non respecté : %.1f Mo", r.DataUsedMB)
 	}
 }

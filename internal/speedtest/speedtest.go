@@ -25,13 +25,15 @@ type Profile struct {
 	DownSeconds float64
 	UpSeconds   float64
 	Workers     int
+	DownMax     int64 // plafond de données reçues
+	UpMax       int64 // plafond de données envoyées
 }
 
 var Profiles = map[string]Profile{
-	// ≈ 20 à 60 Mo selon la connexion : adapté aux connexions limitées.
-	"leger": {"léger", 5 << 20, 2 << 20, 5, 4, 3},
-	// ≈ 100 à 400 Mo : mesure plus précise des connexions rapides.
-	"complet": {"complet", 25 << 20, 8 << 20, 10, 8, 4},
+	// 70 Mo au maximum : adapté aux forfaits limités.
+	"leger": {"léger", 4 << 20, 2 << 20, 6, 5, 3, 50 << 20, 20 << 20},
+	// 400 Mo au maximum : mesure précise des connexions rapides (fibre).
+	"complet": {"complet", 25 << 20, 8 << 20, 10, 8, 4, 300 << 20, 100 << 20},
 }
 
 // Result : mesures.
@@ -124,16 +126,18 @@ func (c *Client) Run(ctx context.Context, profile string) (*Result, error) {
 		return nil, fmt.Errorf("serveur de mesure injoignable : vérifier la connexion Internet")
 	}
 	r.PingMs = round(median(rtts))
-	var j float64
+	// Gigue : médiane des écarts entre mesures successives (une seule
+	// mesure aberrante ne la fausse pas).
+	var diffs []float64
 	for i := 1; i < len(rtts); i++ {
 		d := rtts[i] - rtts[i-1]
 		if d < 0 {
 			d = -d
 		}
-		j += d
+		diffs = append(diffs, d)
 	}
-	if len(rtts) > 1 {
-		r.JitterMs = round(j / float64(len(rtts)-1))
+	if len(diffs) > 0 {
+		r.JitterMs = round(median(diffs))
 	}
 
 	down, dBytes := c.phase(ctx, p, false)
@@ -150,9 +154,9 @@ func (c *Client) Run(ctx context.Context, profile string) (*Result, error) {
 
 // phase télécharge ou envoie en parallèle pendant une durée fixe ; renvoie Mbit/s.
 func (c *Client) phase(ctx context.Context, p Profile, upload bool) (float64, int64) {
-	secs := p.DownSeconds
+	secs, max := p.DownSeconds, p.DownMax
 	if upload {
-		secs = p.UpSeconds
+		secs, max = p.UpSeconds, p.UpMax
 	}
 	ctx, cancel := context.WithTimeout(ctx, time.Duration(secs*float64(time.Second)))
 	defer cancel()
@@ -160,8 +164,9 @@ func (c *Client) phase(ctx context.Context, p Profile, upload bool) (float64, in
 	var total atomic.Int64
 	payload := bytes.Repeat([]byte("mitsabo-pc-speedtest-"), int(p.UpChunk)/21+1)[:p.UpChunk]
 	var wg sync.WaitGroup
-	// On ignore la première demi-seconde (montée en charge de TCP).
-	warm := time.Now().Add(500 * time.Millisecond)
+	// On ignore le début (montée en charge de TCP).
+	const warmUp = 300 * time.Millisecond
+	warm := time.Now().Add(warmUp)
 	var counted atomic.Int64
 	start := time.Now()
 	for w := 0; w < p.Workers; w++ {
@@ -169,6 +174,10 @@ func (c *Client) phase(ctx context.Context, p Profile, upload bool) (float64, in
 		go func() {
 			defer wg.Done()
 			for ctx.Err() == nil {
+				if max > 0 && total.Load() >= max {
+					cancel() // plafond de données atteint
+					return
+				}
 				var req *http.Request
 				if upload {
 					req, _ = http.NewRequestWithContext(ctx, http.MethodPost, c.base()+"/__up", &countingReader{r: bytes.NewReader(payload), n: &total, after: warm, counted: &counted})
@@ -183,16 +192,24 @@ func (c *Client) phase(ctx context.Context, p Profile, upload bool) (float64, in
 				if upload {
 					io.Copy(io.Discard, resp.Body)
 				} else {
-					io.Copy(io.Discard, &countingReader{r: resp.Body, n: &total, after: warm, counted: &counted})
+					io.Copy(io.Discard, &countingReader{r: resp.Body, n: &total, after: warm, counted: &counted, max: max, stop: cancel})
 				}
 				resp.Body.Close()
 			}
 		}()
 	}
 	wg.Wait()
-	el := time.Since(start).Seconds() - 0.5
-	if el <= 0 {
-		return 0, total.Load()
+	full := time.Since(start).Seconds()
+	if full > secs {
+		full = secs
+	}
+	el := full - warmUp.Seconds()
+	// Plafond atteint très vite (connexion rapide) : mesure sur toute la durée.
+	if el < 0.5 || counted.Load() < total.Load()/3 {
+		if full <= 0 {
+			return 0, total.Load()
+		}
+		return float64(total.Load()) * 8 / full / 1e6, total.Load()
 	}
 	return float64(counted.Load()) * 8 / el / 1e6, total.Load()
 }
@@ -202,11 +219,15 @@ type countingReader struct {
 	n       *atomic.Int64
 	counted *atomic.Int64
 	after   time.Time
+	max     int64
+	stop    context.CancelFunc
 }
 
 func (c *countingReader) Read(p []byte) (int, error) {
 	n, err := c.r.Read(p)
-	c.n.Add(int64(n))
+	if t := c.n.Add(int64(n)); c.max > 0 && t >= c.max && c.stop != nil {
+		c.stop()
+	}
 	if time.Now().After(c.after) {
 		c.counted.Add(int64(n))
 	}
