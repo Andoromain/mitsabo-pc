@@ -23,14 +23,23 @@ const LABELS = {
   enable_startup_item: 'Réactiver au démarrage', clean_temp: 'Nettoyer les fichiers temporaires', restart_service: 'Redémarrer un service',
   set_power_plan: "Changer le mode d'alimentation", run_sfc: 'Vérifier les fichiers système (SFC)', run_dism: "Réparer l'image Windows (DISM)",
   flush_dns: 'Vider le cache DNS', reset_network: 'Réinitialiser la pile réseau', schedule_chkdsk: 'Programmer une vérification disque',
+  get_smart_details: 'Santé SMART des disques', get_memory_info: 'Mémoire (barrettes)', get_temperatures: 'Températures', get_battery: 'Batterie',
+  get_drivers: 'Pilotes', get_license_status: 'Licence Windows', get_bsod_analysis: 'Écrans bleus', get_security_audit: 'Audit de sécurité',
+  get_pending_updates: 'Mises à jour en attente', get_folder_sizes: 'Plus gros dossiers', battery_report: 'Rapport batterie Windows',
+  disk_benchmark: 'Test de vitesse du disque', schedule_memory_test: 'Programmer le test de la RAM', defender_update: 'Mettre à jour Defender',
+  defender_scan: 'Analyse antivirus Defender', install_updates: 'Installer les mises à jour', activate_windows: 'Activer Windows (clé officielle)',
 }
 const DIAG = ['get_system_info', 'get_top_processes', 'get_startup_items', 'get_disk_info', 'get_cleanup_estimate', 'get_event_errors',
-  'get_failed_services', 'get_boot_performance', 'get_updates_security', 'get_power_plan', 'get_network_info']
-const DUR = [3.0, 4.2, 1.5, 3.7, 0.7, 0.7, 2.8, 0.5, 4.5, 0.5, 12.1]
+  'get_failed_services', 'get_boot_performance', 'get_updates_security', 'get_power_plan', 'get_network_info',
+  'get_smart_details', 'get_memory_info', 'get_temperatures', 'get_battery', 'get_drivers', 'get_license_status', 'get_bsod_analysis', 'get_security_audit']
+const DUR = [3.0, 4.2, 1.5, 3.7, 0.7, 0.7, 2.8, 0.5, 4.5, 0.5, 12.1, 1.8, 0.7, 2.5, 0.5, 5.4, 1.4, 0.5, 1.1]
 
 const state = { done: new Set(), dry: false, unlocked: false, model: 'claude-sonnet-5-5', hasKey: true, cpu: 12 }
 const raw = data.raw
-raw.get_installed_programs = { count: 0, programs: [] }
+raw.get_installed_programs ||= { count: 0, programs: [] }
+// Disques d'EXEMPLE (le runner Windows de la CI n'a que des disques virtuels,
+// sans SMART) : ils montrent l'affichage d'un SSD NVMe et d'un HDD réels.
+if (raw.get_smart_details && data.examples?.smart) raw.get_smart_details.disks.push(...data.examples.smart)
 
 function summary() {
   const full = DIAG.every((t) => state.done.has(t))
@@ -52,6 +61,9 @@ export const backend = {
   async Tools() {
     return Object.entries(LABELS).map(([name, label]) => ({ name, label, action: !name.startsWith('get_') }))
   },
+  async DiagTools() {
+    return DIAG.map((name) => ({ name, label: LABELS[name] }))
+  },
   async Cached(name) {
     return state.done.has(name) ? raw[name] : null
   },
@@ -60,6 +72,8 @@ export const backend = {
   },
   async RunTool(name, input) {
     await sleep(500 + Math.random() * 700)
+    if (name === 'disk_benchmark' && data.extra?.disk_benchmark) return { tool: name, label: LABELS[name], status: 'ok', data: data.extra.disk_benchmark, duration: 25 }
+    if (data.extra?.[name] && !raw[name]) raw[name] = data.extra[name]
     if (raw[name]) {
       state.done.add(name)
       return { tool: name, label: LABELS[name], status: 'ok', data: raw[name], duration: 1.2 }

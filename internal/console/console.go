@@ -26,7 +26,8 @@ var in = bufio.NewReader(os.Stdin)
 func ReadLine(prompt string) string {
 	fmt.Print(prompt)
 	s, _ := in.ReadString('\n')
-	return strings.TrimSpace(s)
+	// PowerShell peut préfixer l'entrée redirigée d'un BOM UTF-8.
+	return strings.TrimSpace(strings.TrimPrefix(s, "\uFEFF"))
 }
 
 // YesNo demande une confirmation o/n (non par défaut).
