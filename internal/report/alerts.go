@@ -346,6 +346,51 @@ func Analyze(latest map[string]string) ([]Alert, Metrics) {
 		}
 	}
 
+	if w := decodeMap(latest["get_wifi"]); w != nil {
+		for _, c := range list(w["connections"]) {
+			if st, _ := c["state"].(string); st != "connectée" {
+				continue
+			}
+			ssid, _ := c["ssid"].(string)
+			if p, ok := num(c["signal_pct"]); ok && p < 40 {
+				add(Warn, "Wi-Fi", fmt.Sprintf("Signal Wi-Fi faible sur « %s » : %.0f %%.", ssid, p), "Rapprocher le PC de la box, ajouter un répéteur ou passer en câble.")
+			}
+			if sec, _ := c["security"].(string); strings.Contains(sec, "Ouvert") || strings.Contains(sec, "WEP") {
+				add(Warn, "Wi-Fi", "Réseau Wi-Fi peu ou pas sécurisé : "+sec+".", "Passer la box en WPA2 ou WPA3.")
+			}
+		}
+		if adv, ok := w["advice"].([]any); ok {
+			for _, x := range adv {
+				if s, _ := x.(string); strings.HasPrefix(s, "Canal") {
+					add(Info, "Wi-Fi", s, "")
+				}
+			}
+		}
+	}
+
+	if f := decodeMap(latest["get_firewall_status"]); f != nil {
+		third, _ := f["third_party"].([]any)
+		for _, p := range list(f["profiles"]) {
+			if en, ok := p["enabled"].(bool); ok && !en && len(third) == 0 {
+				name, _ := p["profile"].(string)
+				add(Crit, "Sécurité", "Pare-feu Windows désactivé (profil "+name+").", "Réactiver le pare-feu (sauf si un pare-feu tiers le remplace).")
+			}
+		}
+	}
+
+	if s := decodeMap(latest["speed_test"]); s != nil {
+		if d, ok := num(s["download_mbps"]); ok && d > 0 && d < 10 {
+			add(Warn, "Internet", fmt.Sprintf("Débit Internet faible : %.1f Mbit/s en réception.", d), "Comparer en câble Ethernet pour distinguer Wi-Fi, PC et abonnement.")
+		}
+	}
+
+	if p := decodeMap(latest["ping_test"]); p != nil {
+		if l, ok := num(p["loss_pct"]); ok && l >= 5 {
+			t, _ := p["target"].(string)
+			add(Warn, "Réseau", fmt.Sprintf("%.0f %% de pertes vers %s.", l, t), "Connexion instable : signal Wi-Fi, câble ou box à vérifier.")
+		}
+	}
+
 	if b := decodeMap(latest["get_battery"]); b != nil {
 		if h, ok := num(b["health_pct"]); ok && h > 0 && h < 60 {
 			lvl := Warn

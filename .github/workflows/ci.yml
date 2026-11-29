@@ -88,7 +88,12 @@ jobs:
             @{ t = 'get_installed_programs'; a = @() },
             @{ t = 'get_pending_updates'; a = @() },
             @{ t = 'battery_report'; a = @() },
-            @{ t = 'disk_benchmark'; a = @('size_mb=256'); yes = $true }
+            @{ t = 'disk_benchmark'; a = @('size_mb=256'); yes = $true },
+            @{ t = 'speed_test'; a = @('profile=leger'); yes = $true },
+            @{ t = 'ping_test'; a = @('target=1.1.1.1', 'count=15') },
+            @{ t = 'get_network_diagnostics'; a = @() },
+            @{ t = 'get_network_connections'; a = @() },
+            @{ t = 'get_wifi'; a = @('scan=false') }
           )
           foreach ($r in $runs) {
             $sw = [Diagnostics.Stopwatch]::StartNew()

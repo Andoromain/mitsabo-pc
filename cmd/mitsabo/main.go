@@ -541,6 +541,8 @@ func runOne(args []string) int {
 				arr = append(arr, x)
 			}
 			in[k] = arr
+		case "boolean":
+			in[k] = v == "true" || v == "oui" || v == "1"
 		default:
 			in[k] = v
 		}
