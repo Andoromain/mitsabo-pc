@@ -59,13 +59,35 @@
           <v-checkbox v-for="c in cats" :key="c.key" v-model="selected" :value="c.target" density="compact" hide-details :color="c.warn ? 'warning' : 'primary'">
             <template #label>
               <div class="d-flex justify-space-between w-100">
-                <span>{{ c.label }}<v-chip v-if="c.warn" size="x-small" color="warning" variant="tonal" class="ml-2">fichiers de l'utilisateur</v-chip></span>
+                <span>{{ c.label }}<v-chip v-if="c.warn" size="x-small" color="warning" variant="tonal" class="ml-2">{{ c.warn }}</v-chip></span>
                 <span class="text-medium-emphasis ml-4">{{ fmt(clean?.[c.key]) }} Mo</span>
               </div>
             </template>
           </v-checkbox>
           <v-btn block color="success" variant="flat" class="mt-4" prepend-icon="mdi-broom" :disabled="!selected.length" :loading="store.loading.clean_temp" @click="cleanNow">Nettoyer la sélection</v-btn>
         </v-card-text>
+      </v-card>
+    </v-col>
+
+    <v-col cols="12">
+      <v-card>
+        <CardTitle title="Plus gros dossiers" :subtitle="folders ? `${fmt(folders.total_gb)} Go analysés dans ${folders.root} en ${folders.duration_s} s${folders.partial ? ' (analyse partielle)' : ''}` : 'Trouver ce qui remplit le disque'" icon="mdi-folder-search-outline" color="info">
+          <div class="d-flex align-center ga-3">
+            <v-text-field v-model="folderPath" label="Dossier" hide-details density="compact" class="path-field" />
+            <v-btn color="info" variant="flat" prepend-icon="mdi-magnify" :loading="store.loading.get_folder_sizes" @click="refresh('get_folder_sizes', { path: folderPath })">Analyser</v-btn>
+          </div>
+        </CardTitle>
+        <v-row v-if="folders" class="pa-2">
+          <v-col cols="12" lg="6">
+            <apexchart type="bar" :height="380" :options="folderOptions" :series="[{ name: 'Taille', data: topFolders.map((f) => f.size_gb) }]" />
+          </v-col>
+          <v-col cols="12" lg="6">
+            <v-data-table :headers="folderHeaders" :items="folders.largest" :items-per-page="10" density="compact">
+              <template #item.size_gb="{ item }"><span class="text-no-wrap">{{ fmt(item.size_gb) }} Go</span></template>
+            </v-data-table>
+          </v-col>
+        </v-row>
+        <EmptyState v-else icon="mdi-folder-search-outline" title="Pas encore analysé" text="L'analyse est limitée à 2 minutes." />
       </v-card>
     </v-col>
   </v-row>
@@ -80,6 +102,22 @@ import EmptyState from '../components/EmptyState.vue'
 onMounted(() => ensure('get_disk_info', 'get_cleanup_estimate'))
 
 const disk = computed(() => store.results.get_disk_info)
+const folders = computed(() => store.results.get_folder_sizes)
+const folderPath = ref('C:\\')
+const topFolders = computed(() => (folders.value?.top_level || []).slice(0, 12))
+const folderHeaders = [
+  { title: 'Dossier', key: 'path' },
+  { title: 'Taille', key: 'size_gb', width: 110 },
+  { title: 'Fichiers', key: 'files', width: 100 },
+]
+const folderOptions = computed(() =>
+  chartBase({
+    colors: ['#4fc3f7'],
+    plotOptions: { bar: { horizontal: true, borderRadius: 4, barHeight: '65%' } },
+    xaxis: { categories: topFolders.value.map((f) => f.path.split(/[\\/]/).pop()), labels: { formatter: (v) => fmt(+v) + ' Go' } },
+    tooltip: { theme: 'dark', y: { formatter: (v) => fmt(v) + ' Go' } },
+  }),
+)
 const clean = computed(() => store.results.get_cleanup_estimate)
 const volumes = computed(() => disk.value?.volumes || [])
 const hasHdd = computed(() => (disk.value?.physical || []).some((d) => d.media === 'HDD'))
@@ -101,16 +139,21 @@ const cats = [
   { key: 'user_temp_mb', target: 'user_temp', label: 'Temporaires utilisateur' },
   { key: 'windows_temp_mb', target: 'windows_temp', label: 'Temporaires Windows' },
   { key: 'wu_cache_mb', target: 'wu_cache', label: 'Cache Windows Update' },
-  { key: 'recycle_bin_mb', target: 'recycle_bin', label: 'Corbeille', warn: true },
+  { key: 'delivery_opt_mb', target: 'delivery_opt', label: 'Optimisation de distribution' },
+  { key: 'thumbnails_mb', target: 'thumbnails', label: 'Cache des miniatures' },
+  { key: 'error_reports_mb', target: 'error_reports', label: "Rapports d'erreurs Windows" },
+  { key: 'browser_cache_mb', target: 'browser_cache', label: 'Cache des navigateurs' },
+  { key: 'minidumps_mb', target: 'minidumps', label: 'Vidages mémoire (écrans bleus)', warn: 'à garder si écrans bleus' },
+  { key: 'recycle_bin_mb', target: 'recycle_bin', label: 'Corbeille', warn: "fichiers de l'utilisateur" },
 ]
-const selected = ref(['user_temp', 'windows_temp', 'wu_cache'])
+const selected = ref(['user_temp', 'windows_temp', 'wu_cache', 'delivery_opt', 'thumbnails', 'error_reports', 'browser_cache'])
 const total = computed(() => cats.reduce((s, c) => s + (clean.value?.[c.key] || 0), 0))
 const selectedTotal = computed(() => cats.filter((c) => selected.value.includes(c.target)).reduce((s, c) => s + (clean.value?.[c.key] || 0), 0))
 
 const donutOptions = computed(() =>
   chartBase({
     labels: cats.map((c) => c.label),
-    colors: ['#4f8cff', '#22c3a6', '#ab7cff', '#ffb547'],
+    colors: ['#4f8cff', '#22c3a6', '#ab7cff', '#4fc3f7', '#9ccc65', '#ff8a65', '#f06292', '#90a4ae', '#ffb547'],
     stroke: { colors: ['#1a1d27'], width: 2 },
     legend: { show: false },
     plotOptions: { pie: { donut: { size: '70%', labels: { show: true, value: { color: '#e8ebf2', formatter: (v) => fmt(+v) + ' Mo' }, total: { show: true, label: 'Récupérable', color: '#9aa3b5', formatter: () => fmt(total.value) + ' Mo' } } } } },
@@ -127,3 +170,9 @@ function cleanNow() {
   })
 }
 </script>
+
+<style scoped>
+.path-field {
+  width: 280px;
+}
+</style>

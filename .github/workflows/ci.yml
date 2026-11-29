@@ -82,6 +82,7 @@ jobs:
         if: always()
         shell: powershell
         run: |
+          $ErrorActionPreference = 'Continue'
           $runs = @(
             @{ t = 'get_folder_sizes'; a = @('path=C:\Windows') },
             @{ t = 'get_installed_programs'; a = @() },
@@ -95,11 +96,13 @@ jobs:
             $code = $LASTEXITCODE
             $json = @($out | Where-Object { "$_".StartsWith('{') }) | Select-Object -Last 1
             Write-Host ("{0,-24} code {1}  {2:n1} s" -f $r.t, $code, $sw.Elapsed.TotalSeconds)
+            $out | Where-Object { -not "$_".StartsWith('{') } | Select-Object -Last 3 | ForEach-Object { Write-Host "   $_" }
             if ($json) {
               $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([string]$json))
               $b64 -split '(.{1,3000})' | Where-Object { $_ } | ForEach-Object { Write-Host "X64:$($r.t):$_" }
             }
           }
+          exit 0
       - name: Snapshot JSON (mesures brutes, pour déboguer)
         if: always()
         shell: powershell

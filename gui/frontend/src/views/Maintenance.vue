@@ -2,6 +2,18 @@
   <v-alert v-if="store.info.dry_run" type="warning" variant="tonal" icon="mdi-shield-off-outline" class="mb-6">
     Mode simulation actif : les actions sont journalisées mais rien n'est modifié sur le PC.
   </v-alert>
+  <v-card class="mb-6">
+    <CardTitle title="Windows Update" :subtitle="pending ? `${pending.count} mise(s) à jour en attente · ${fmt(pending.total_mb)} Mo` : 'Recherche des mises à jour : 1 à 5 minutes'" icon="mdi-microsoft-windows" color="primary">
+      <div class="d-flex ga-2">
+        <v-btn variant="tonal" prepend-icon="mdi-magnify" :loading="store.loading.get_pending_updates" @click="refresh('get_pending_updates')">Rechercher</v-btn>
+        <v-btn color="primary" variant="flat" prepend-icon="mdi-download" :disabled="!pending?.count" :loading="store.loading.install_updates" @click="installUpdates">Installer</v-btn>
+      </div>
+    </CardTitle>
+    <v-data-table v-if="pending?.count" :headers="updHeaders" :items="pending.updates" hide-default-footer density="compact">
+      <template #item.size_mb="{ item }">{{ fmt(item.size_mb) }} Mo</template>
+      <template #item.reboot="{ item }"><v-icon v-if="item.reboot" icon="mdi-restart" color="warning" size="18" /></template>
+    </v-data-table>
+  </v-card>
   <v-row>
     <v-col v-for="a in actions" :key="a.tool" cols="12" md="6" xl="4">
       <v-card class="h-100 d-flex flex-column">
@@ -46,11 +58,28 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { store, ensure, runAction } from '../store'
+import { store, ensure, runAction, refresh, fmt } from '../store'
+import CardTitle from '../components/CardTitle.vue'
 
 onMounted(() => ensure('get_power_plan'))
 
 const results = reactive({})
+const pending = computed(() => store.results.get_pending_updates)
+const updHeaders = [
+  { title: 'Mise à jour', key: 'title' },
+  { title: 'KB', key: 'kb', width: 120 },
+  { title: 'Taille', key: 'size_mb', width: 100 },
+  { title: 'Gravité', key: 'severity', width: 110 },
+  { title: 'Redém.', key: 'reboot', width: 80 },
+]
+async function installUpdates() {
+  const r = await runAction('install_updates', {}, {
+    title: 'Installer les mises à jour ?',
+    text: `${pending.value.count} mise(s) à jour (${fmt(pending.value.total_mb)} Mo) seront téléchargées et installées. Cela peut durer longtemps ; un redémarrage peut être nécessaire.`,
+    refreshAfter: ['get_pending_updates', 'get_updates_security'],
+  })
+  if (r) results.install_updates = r
+}
 const show = ref(null)
 const drive = ref('C:')
 const service = ref('Spooler')

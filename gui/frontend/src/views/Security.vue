@@ -93,15 +93,143 @@
         <v-card-text class="text-caption text-medium-emphasis">Code 0 : service à démarrage différé ou sur déclencheur, souvent normal.</v-card-text>
       </v-card>
     </v-col>
+
+    <v-col cols="12" lg="5">
+      <v-card class="h-100">
+        <CardTitle title="Licence Windows" subtitle="Lecture seule" icon="mdi-license" :color="lic ? (lic.windows_activated ? 'success' : 'warning') : 'primary'">
+          <v-btn icon="mdi-refresh" variant="tonal" :loading="store.loading.get_license_status" @click="refresh('get_license_status')" />
+        </CardTitle>
+        <v-card-text v-if="lic">
+          <v-chip :color="lic.windows_activated ? 'success' : 'warning'" size="large" variant="tonal" :prepend-icon="lic.windows_activated ? 'mdi-check-decagram' : 'mdi-alert-decagram'" class="mb-4">
+            {{ lic.windows_activated ? 'Windows est activé' : (lic.windows?.status || 'Non activé') }}
+          </v-chip>
+          <v-table density="compact" class="bg-transparent">
+            <tbody>
+              <tr><td class="text-medium-emphasis">Édition</td><td>{{ lic.edition }}</td></tr>
+              <tr><td class="text-medium-emphasis">Canal</td><td>{{ lic.windows?.channel || '—' }}</td></tr>
+              <tr><td class="text-medium-emphasis">Clé installée</td><td>…-{{ lic.windows?.partial_key || '—' }}</td></tr>
+              <tr><td class="text-medium-emphasis">Clé OEM dans le BIOS</td><td>{{ lic.oem_key_in_bios ? `Oui (…-${lic.oem_key_partial}) ${lic.oem_key_edition || ''}` : 'Non' }}</td></tr>
+              <tr v-if="lic.windows?.grace_days > 0 && !lic.windows_activated"><td class="text-medium-emphasis">Période de grâce</td><td>{{ lic.windows.grace_days }} jours</td></tr>
+            </tbody>
+          </v-table>
+          <div v-for="p in otherProducts" :key="p.name" class="text-body-2 mt-2">
+            <v-icon :icon="p.status_code === 1 ? 'mdi-check' : 'mdi-alert'" :color="p.status_code === 1 ? 'success' : 'warning'" size="16" /> {{ p.name }} : {{ p.status }}
+          </div>
+        </v-card-text>
+        <v-card-actions v-if="lic && !lic.windows_activated" class="px-4 pb-4 d-flex flex-column align-stretch ga-2">
+          <v-text-field v-model="productKey" label="Clé de produit du client (vide : clé OEM du BIOS)" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" hide-details />
+          <v-btn color="primary" variant="flat" prepend-icon="mdi-key-variant" :loading="store.loading.activate_windows" @click="activate">Activation officielle en ligne</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-col>
+
+    <v-col cols="12" lg="7">
+      <v-card class="h-100">
+        <CardTitle title="Écrans bleus (90 jours)" :subtitle="bsod ? `${bsod.crashes_90d} plantage(s) · ${bsod.minidumps?.length || 0} minidump(s)` : ''" icon="mdi-monitor-off" color="error">
+          <v-btn icon="mdi-refresh" variant="tonal" :loading="store.loading.get_bsod_analysis" @click="refresh('get_bsod_analysis')" />
+        </CardTitle>
+        <template v-if="bsod && bsod.crashes_90d">
+          <v-data-table :headers="bsodHeaders" :items="bsod.by_code" hide-default-footer density="compact">
+            <template #item.count="{ item }"><v-chip size="small" color="error" variant="tonal">{{ item.count }}</v-chip></template>
+          </v-data-table>
+          <v-card-text class="text-caption text-medium-emphasis">{{ bsod.note }}</v-card-text>
+        </template>
+        <EmptyState v-else-if="bsod" icon="mdi-check-decagram" title="Aucun écran bleu sur 90 jours" />
+      </v-card>
+    </v-col>
+
+    <v-col cols="12">
+      <v-card>
+        <CardTitle title="Audit : logiciels indésirables" :subtitle="audit?.note" icon="mdi-incognito" color="warning">
+          <div class="d-flex ga-2">
+            <v-btn variant="tonal" prepend-icon="mdi-refresh" :loading="store.loading.get_security_audit" @click="refresh('get_security_audit')">Analyser</v-btn>
+            <v-btn variant="tonal" prepend-icon="mdi-update" :loading="store.loading.defender_update" @click="defUpdate">Mettre à jour Defender</v-btn>
+            <v-btn color="warning" variant="flat" prepend-icon="mdi-shield-search" :loading="store.loading.defender_scan" @click="defScan('quick')">Analyse rapide</v-btn>
+            <v-btn variant="outlined" color="warning" :loading="store.loading.defender_scan" @click="defScan('full')">Analyse complète</v-btn>
+          </div>
+        </CardTitle>
+        <v-tabs v-model="auditTab" color="primary" class="px-4">
+          <v-tab value="tasks">Tâches suspectes <v-chip size="x-small" class="ml-2" :color="audit?.suspicious_tasks?.length ? 'warning' : 'default'">{{ audit?.suspicious_tasks?.length || 0 }}</v-chip></v-tab>
+          <v-tab value="ext">Extensions de navigateur <v-chip size="x-small" class="ml-2">{{ audit?.browser_extensions?.length || 0 }}</v-chip></v-tab>
+          <v-tab value="hosts">Fichier hosts <v-chip size="x-small" class="ml-2" :color="audit?.hosts_entries?.length ? 'info' : 'default'">{{ audit?.hosts_entries?.length || 0 }}</v-chip></v-tab>
+        </v-tabs>
+        <v-window v-model="auditTab">
+          <v-window-item value="tasks">
+            <v-data-table :headers="taskHeaders" :items="audit?.suspicious_tasks || []" density="compact" :items-per-page="10">
+              <template #item.command="{ item }"><span class="text-caption mono">{{ item.command }}</span></template>
+            </v-data-table>
+          </v-window-item>
+          <v-window-item value="ext">
+            <v-data-table :headers="extHeaders" :items="audit?.browser_extensions || []" density="compact" :items-per-page="10" />
+          </v-window-item>
+          <v-window-item value="hosts">
+            <v-card-text>
+              <v-sheet color="surface-variant" rounded="lg" class="pa-4 mono text-body-2 text-pre-wrap">{{ (audit?.hosts_entries || []).join('\n') || 'Aucune entrée active (fichier d’origine).' }}</v-sheet>
+            </v-card-text>
+          </v-window-item>
+        </v-window>
+        <v-card-text v-if="scanResult">
+          <v-alert :type="scanResult.threats_found ? 'error' : 'success'" variant="tonal">
+            Analyse {{ scanResult.scan === 'FullScan' ? 'complète' : 'rapide' }} terminée en {{ scanResult.duration_min }} min : {{ scanResult.threats_found }} menace(s).
+            <div v-for="t in scanResult.threats" :key="t.name" class="text-body-2">{{ t.name }} — {{ t.resources }}</div>
+          </v-alert>
+        </v-card-text>
+      </v-card>
+    </v-col>
   </v-row>
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import EmptyState from '../components/EmptyState.vue'
+import { computed, onMounted, ref } from 'vue'
 import { store, refresh, ensure, runAction, fmtDate } from '../store'
 import CardTitle from '../components/CardTitle.vue'
 
-onMounted(() => ensure('get_updates_security', 'get_event_errors', 'get_failed_services'))
+onMounted(() => ensure('get_updates_security', 'get_event_errors', 'get_failed_services', 'get_license_status', 'get_bsod_analysis', 'get_security_audit'))
+
+const lic = computed(() => store.results.get_license_status)
+const otherProducts = computed(() => (lic.value?.products || []).filter((p) => p.product !== 'Windows'))
+const bsod = computed(() => store.results.get_bsod_analysis)
+const audit = computed(() => store.results.get_security_audit)
+const auditTab = ref('tasks')
+const productKey = ref('')
+const scanResult = ref(null)
+
+const bsodHeaders = [
+  { title: 'Code', key: 'code', width: 130 },
+  { title: 'Signification', key: 'name' },
+  { title: 'Nombre', key: 'count', width: 100 },
+]
+const taskHeaders = [
+  { title: 'Tâche', key: 'name' },
+  { title: 'État', key: 'state', width: 100 },
+  { title: 'Commande', key: 'command' },
+]
+const extHeaders = [
+  { title: 'Navigateur', key: 'browser', width: 110 },
+  { title: 'Extension', key: 'name' },
+  { title: 'Version', key: 'version', width: 110 },
+  { title: 'Profil', key: 'profile', width: 120 },
+]
+
+function activate() {
+  const key = productKey.value.trim().toUpperCase()
+  runAction('activate_windows', key ? { key } : {}, {
+    title: 'Activer Windows en ligne ?',
+    text: key ? 'La clé de produit fournie sera installée, puis Windows sera activé en ligne auprès de Microsoft.' : 'La clé OEM inscrite dans le BIOS de ce PC sera installée, puis Windows sera activé en ligne auprès de Microsoft.',
+    refreshAfter: ['get_license_status'],
+  })
+}
+function defUpdate() {
+  runAction('defender_update', {}, { title: 'Mettre à jour Defender ?', text: 'Téléchargement des dernières signatures antivirus.', refreshAfter: ['get_updates_security'] })
+}
+async function defScan(type) {
+  const r = await runAction('defender_scan', { type }, {
+    title: type === 'full' ? 'Lancer une analyse complète ?' : 'Lancer une analyse rapide ?',
+    text: type === 'full' ? 'Analyse de tout le disque : 1 à 3 heures, le PC reste utilisable mais ralenti.' : 'Analyse des emplacements sensibles : 5 à 15 minutes.',
+  })
+  if (r && r.status === 'ok') scanResult.value = r.data
+}
 
 const upd = computed(() => store.results.get_updates_security)
 const def = computed(() => upd.value?.defender)
@@ -142,3 +270,9 @@ function start(s) {
   runAction('restart_service', { name: s.name }, { title: `Démarrer « ${s.display} » ?`, text: 'Le service sera démarré (ou redémarré).', refreshAfter: ['get_failed_services'] })
 }
 </script>
+
+<style scoped>
+.mono {
+  font-family: Consolas, 'Cascadia Mono', monospace;
+}
+</style>

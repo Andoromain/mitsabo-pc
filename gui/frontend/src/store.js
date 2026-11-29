@@ -7,7 +7,8 @@ export const store = reactive({
   results: {}, // nom d'outil -> données JSON
   loading: {}, // nom d'outil -> bool
   summary: { alerts: [], score: null, metrics: {} },
-  diag: { running: false, total: 11, steps: [] },
+  diag: { running: false, total: 0, steps: [] },
+  diagTools: [], // [{name, label}] outils du diagnostic complet
   live: [], // dernières mesures temps réel
   confirm: null, // boîte de confirmation ouverte
   snack: { show: false, text: '', color: 'success' },
@@ -16,6 +17,11 @@ export const store = reactive({
 
 export function notify(text, color = 'success') {
   store.snack = { show: true, text, color }
+}
+
+export async function refreshDiagTools() {
+  store.diagTools = await api.DiagTools()
+  store.diag.total = store.diagTools.length
 }
 
 export async function refreshInfo() {
@@ -91,6 +97,7 @@ export function startStore() {
   started = true
   refreshInfo()
   refreshSummary()
+  refreshDiagTools()
 
   on('diag:start', (total) => {
     store.diag = { running: true, total, steps: [] }

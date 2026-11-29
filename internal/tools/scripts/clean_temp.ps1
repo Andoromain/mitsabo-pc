@@ -55,4 +55,4 @@ foreach ($t in @($P.targets)) {
     }
 }
 $c = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$($env:SystemDrive)'"
-[ordered]@{ results = $results; total_freed_mb = ($results | Where-Object { $_.freed_mb } | Measure-Object -Property freed_mb -Sum).Sum; system_drive_free_gb = [math]::Round($c.FreeSpace / 1GB, 1); note = 'Les fichiers en cours d''utilisation (navigateur ouvert, miniatures affichées) sont ignorés.' }
+[ordered]@{ results = $results; total_freed_mb = ($results | ForEach-Object { $_.freed_mb } | Where-Object { $_ } | Measure-Object -Sum).Sum; system_drive_free_gb = [math]::Round($c.FreeSpace / 1GB, 1); note = 'Les fichiers en cours d''utilisation (navigateur ouvert, miniatures affichées) sont ignorés.' }

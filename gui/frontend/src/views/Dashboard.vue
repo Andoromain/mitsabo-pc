@@ -66,7 +66,7 @@
     <v-col cols="12" lg="5">
       <v-card class="h-100">
         <CardTitle title="Diagnostic" :subtitle="diagSubtitle" icon="mdi-format-list-checks" color="info" />
-        <v-list density="compact" class="bg-transparent">
+        <v-list density="compact" class="bg-transparent steps">
           <v-list-item v-for="(s, i) in steps" :key="i">
             <template #prepend>
               <v-progress-circular v-if="s.status === 'running'" indeterminate size="20" width="2" color="primary" class="mr-8" />
@@ -90,8 +90,6 @@ import Gauge from '../components/Gauge.vue'
 import CardTitle from '../components/CardTitle.vue'
 import EmptyState from '../components/EmptyState.vue'
 
-const DIAG_LABELS = ['Informations système', 'Processus gourmands', 'Programmes au démarrage', 'Disques', 'Espace récupérable', 'Erreurs du journal', 'Services arrêtés', 'Performance du démarrage', 'Mises à jour et sécurité', "Mode d'alimentation", 'Réseau']
-const DIAG_TOOLS = ['get_system_info', 'get_top_processes', 'get_startup_items', 'get_disk_info', 'get_cleanup_estimate', 'get_event_errors', 'get_failed_services', 'get_boot_performance', 'get_updates_security', 'get_power_plan', 'get_network_info']
 
 const last = computed(() => store.live[store.live.length - 1] || {})
 const diskUsed = computed(() => (last.value.disk_total_gb ? (1 - last.value.disk_free_gb / last.value.disk_total_gb) * 100 : 0))
@@ -126,15 +124,16 @@ const scoreText = computed(() => {
 const alertsSubtitle = computed(() => (store.summary.score === null ? 'En attente du diagnostic' : `${store.summary.alerts.length} constat(s) automatique(s)`))
 
 const steps = computed(() =>
-  DIAG_TOOLS.map((t, i) => {
+  store.diagTools.map((t, i) => {
     const s = store.diag.steps[i]
     if (s) return s
-    return { label: DIAG_LABELS[i], status: store.results[t] ? 'ok' : 'pending' }
+    return { label: t.label, status: store.results[t.name] ? 'ok' : 'pending' }
   }),
 )
 const diagSubtitle = computed(() => {
   const done = steps.value.filter((s) => s.status === 'ok').length
-  return store.diag.running ? `Analyse en cours… ${done}/${DIAG_TOOLS.length}` : `${done}/${DIAG_TOOLS.length} contrôles effectués`
+  const n = store.diagTools.length
+  return store.diag.running ? `Analyse en cours… ${done}/${n}` : `${done}/${n} contrôles effectués`
 })
 const stepIcon = (s) => ({ ok: 'mdi-check-circle', erreur: 'mdi-close-circle', pending: 'mdi-circle-outline' })[s] || 'mdi-circle-outline'
 const stepColor = (s) => ({ ok: 'success', erreur: 'error' })[s] || 'grey'
@@ -154,3 +153,10 @@ const liveOptions = chartBase({
   tooltip: { theme: 'dark', x: { format: 'HH:mm:ss' }, y: { formatter: (v) => fmt(v) + ' %' } },
 })
 </script>
+
+<style scoped>
+.steps {
+  max-height: 460px;
+  overflow-y: auto;
+}
+</style>

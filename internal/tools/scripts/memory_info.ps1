@@ -22,7 +22,7 @@ $diag = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'M
     slots_total       = if ($arr) { $arr.MemoryDevices } else { $null }
     slots_used        = $mods.Count
     max_capacity_gb   = if ($arr -and $arr.MaxCapacityEx) { [math]::Round($arr.MaxCapacityEx / 1MB, 0) } elseif ($arr) { [math]::Round($arr.MaxCapacity / 1MB, 0) } else { $null }
-    total_gb          = [math]::Round(($mods | Measure-Object -Property capacity_gb -Sum).Sum, 0)
+    total_gb          = $(($mods | ForEach-Object { $_.capacity_gb } | Measure-Object -Sum).Sum)
     commit_used_gb    = [math]::Round(($os.TotalVirtualMemorySize - $os.FreeVirtualMemory) / 1MB, 1)
     commit_limit_gb   = [math]::Round($os.TotalVirtualMemorySize / 1MB, 1)
     pagefiles         = $pf

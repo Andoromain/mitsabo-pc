@@ -75,6 +75,8 @@ import Dashboard from './views/Dashboard.vue'
 import Processes from './views/Processes.vue'
 import Startup from './views/Startup.vue'
 import Storage from './views/Storage.vue'
+import Disks from './views/Disks.vue'
+import Hardware from './views/Hardware.vue'
 import Security from './views/Security.vue'
 import Network from './views/Network.vue'
 import Maintenance from './views/Maintenance.vue'
@@ -82,14 +84,16 @@ import Assistant from './views/Assistant.vue'
 import Reports from './views/Reports.vue'
 import Settings from './views/Settings.vue'
 
-const views = { dashboard: Dashboard, processes: Processes, startup: Startup, storage: Storage, security: Security, network: Network, maintenance: Maintenance, assistant: Assistant, reports: Reports, settings: Settings }
+const views = { dashboard: Dashboard, processes: Processes, startup: Startup, storage: Storage, disks: Disks, hardware: Hardware, security: Security, network: Network, maintenance: Maintenance, assistant: Assistant, reports: Reports, settings: Settings }
 
 const nav = [
   { header: 'Analyse' },
   { value: 'dashboard', title: 'Tableau de bord', icon: 'mdi-view-dashboard-outline' },
   { value: 'processes', title: 'Processus', icon: 'mdi-chip' },
   { value: 'startup', title: 'Démarrage', icon: 'mdi-rocket-launch-outline' },
-  { value: 'storage', title: 'Stockage', icon: 'mdi-harddisk' },
+  { value: 'disks', title: 'Santé des disques', icon: 'mdi-harddisk' },
+  { value: 'storage', title: 'Stockage & nettoyage', icon: 'mdi-broom' },
+  { value: 'hardware', title: 'Matériel', icon: 'mdi-memory' },
   { value: 'security', title: 'Sécurité & journaux', icon: 'mdi-shield-search' },
   { value: 'network', title: 'Réseau', icon: 'mdi-lan' },
   { header: 'Intervention' },
@@ -121,7 +125,7 @@ onMounted(async () => {
 async function newIntervention() {
   await api.NewIntervention()
   store.results = {}
-  store.diag = { running: false, total: 11, steps: [] }
+  store.diag = { running: false, total: store.diagTools.length, steps: [] }
   await refreshSummary()
 }
 </script>

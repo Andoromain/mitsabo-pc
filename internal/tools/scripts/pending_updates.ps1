@@ -14,4 +14,4 @@ for ($i = 0; $i -lt $r.Updates.Count; $i++) {
         downloaded = [bool]$u.IsDownloaded
     }
 }
-[ordered]@{ count = $list.Count; updates = $list; total_mb = [math]::Round(($list | Measure-Object -Property size_mb -Sum).Sum, 0) }
+[ordered]@{ count = $list.Count; updates = $list; total_mb = [math]::Round([double](($list | ForEach-Object { $_.size_mb } | Measure-Object -Sum).Sum), 0) }

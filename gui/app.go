@@ -150,6 +150,17 @@ func (a *App) Tools() []ToolInfo {
 
 // ------------------------------------------------------------------ outils
 
+// DiagTools liste les outils du diagnostic complet, dans l'ordre.
+func (a *App) DiagTools() []ToolInfo {
+	var out []ToolInfo
+	for _, n := range tools.DiagnosticSet {
+		if t, ok := tools.Get(n); ok {
+			out = append(out, ToolInfo{t.Name, t.Label, t.Description, false, t.Schema})
+		}
+	}
+	return out
+}
+
 // ToolResult : résultat d'un outil, avec la sortie JSON décodée.
 type ToolResult struct {
 	Tool     string  `json:"tool"`
