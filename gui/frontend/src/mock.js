@@ -88,6 +88,17 @@ export const backend = {
     await sleep(500 + Math.random() * 700)
     if (name === 'disk_benchmark' && data.extra?.disk_benchmark) return { tool: name, label: LABELS[name], status: 'ok', data: data.extra.disk_benchmark, duration: 25 }
     if (data.extra?.[name] && !raw[name]) raw[name] = data.extra[name]
+    // Installation de démonstration : l'état suit les résultats réels du runner.
+    if (name === 'install_apps' && raw.get_apps_status) {
+      for (const r of raw.install_apps.results) {
+        const a = raw.get_apps_status.apps.find((x) => x.id === r.id && input.apps.includes(x.id))
+        if (a && r.version) Object.assign(a, { installed: true, version: r.version })
+      }
+      if (!state.dry) {
+        state.done.add(name)
+        return { tool: name, label: LABELS[name], status: 'ok', data: { ...raw.install_apps, results: raw.install_apps.results.filter((r) => input.apps.includes(r.id)) }, duration: 120 }
+      }
+    }
     if (raw[name]) {
       state.done.add(name)
       return { tool: name, label: LABELS[name], status: 'ok', data: raw[name], duration: 1.2 }

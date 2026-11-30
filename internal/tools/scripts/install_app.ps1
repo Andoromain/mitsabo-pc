@@ -87,6 +87,8 @@ for ($i = 0; $i -lt 24 -and -not $v; $i++) { $v = Get-AppVersion; if (-not $v) {
 $out.version = $v
 if ($v -and ($proc.ExitCode -in 0, 3010, 1641)) {
     $out.status = if ($before -and $before -ne $v) { "mis à jour ($before -> $v)" } else { 'installé' }
+} elseif ($v -and $v -eq $before) {
+    $out.status = 'déjà à jour'; $out.error = "Réinstallation refusée par l'installeur (code $($proc.ExitCode)) : la même version est déjà présente."
 } elseif ($v) {
     $out.status = 'installé'; $out.error = "code de sortie $($proc.ExitCode)"
 } else {

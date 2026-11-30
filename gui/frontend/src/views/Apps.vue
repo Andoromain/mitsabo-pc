@@ -18,7 +18,7 @@
 
   <v-row>
     <v-col v-for="a in apps" :key="a.id" cols="12" md="6" xl="4">
-      <v-card class="h-100" :color="selected.includes(a.id) ? 'surface-light' : undefined" @click="toggle(a.id)">
+      <v-card class="h-100" :class="selected.includes(a.id) ? 'border-md border-primary border-opacity-100' : ''" @click="toggle(a.id)">
         <v-card-item>
           <template #prepend>
             <v-avatar :color="a.color" variant="tonal" rounded="lg" size="48"><v-icon :icon="a.icon" size="28" /></v-avatar>
@@ -33,9 +33,9 @@
           <v-chip v-if="st(a.id)?.installed" size="small" color="success" variant="tonal" prepend-icon="mdi-check-circle">Installé {{ st(a.id).version }}</v-chip>
           <v-chip v-else-if="st(a.id)" size="small" variant="tonal" prepend-icon="mdi-minus-circle-outline">Non installé</v-chip>
           <v-chip v-if="st(a.id)?.cached" size="small" color="info" variant="tonal" prepend-icon="mdi-usb-flash-drive">Sur la clé · {{ fmt(st(a.id).cache_mb) }} Mo</v-chip>
-          <v-chip v-if="res(a.id)" size="small" :color="res(a.id).status === 'échec' ? 'error' : 'success'" variant="flat" :prepend-icon="res(a.id).status === 'échec' ? 'mdi-alert' : 'mdi-check'">
-            {{ res(a.id).status }}
-          </v-chip>
+          <v-chip v-if="res(a.id)?.status === 'échec'" size="small" color="error" variant="flat" prepend-icon="mdi-alert">Échec</v-chip>
+          <v-chip v-else-if="res(a.id)?.status?.startsWith('mis à jour')" size="small" color="success" variant="flat" prepend-icon="mdi-update">{{ res(a.id).status }}</v-chip>
+          <v-chip v-if="res(a.id)?.reboot" size="small" color="warning" variant="tonal" prepend-icon="mdi-restart">Redémarrage requis</v-chip>
         </v-card-text>
         <v-card-text v-if="res(a.id)?.error" class="pt-0 text-caption text-error">{{ res(a.id).error }}</v-card-text>
         <v-card-text v-else-if="a.note" class="pt-0 text-caption text-medium-emphasis">{{ a.note }}</v-card-text>
@@ -60,7 +60,7 @@ const apps = [
   { id: 'firefox', name: 'Mozilla Firefox', publisher: 'Mozilla · en français', icon: 'mdi-firefox', color: 'orange' },
   { id: 'opera', name: 'Opera', publisher: 'Opera Norway', icon: 'mdi-opera', color: 'error', note: 'Installeur en ligne : Opera télécharge le reste pendant l’installation.' },
   { id: 'teams', name: 'Microsoft Teams', publisher: 'Microsoft · nouveau Teams, tous les utilisateurs', icon: 'mdi-microsoft-teams', color: 'deep-purple', note: 'Le programme d’installation télécharge Teams pendant l’installation.' },
-  { id: 'citrix', name: 'Citrix Workspace', publisher: 'Citrix / Cloud Software Group', icon: 'mdi-monitor-cloud', color: 'info', note: 'L’installation vaut acceptation de la licence Citrix pour le client.' },
+  { id: 'citrix', name: 'Citrix Workspace', publisher: 'Citrix / Cloud Software Group', icon: 'mdi-remote-desktop', color: 'info', note: 'L’installation vaut acceptation de la licence Citrix pour le client.' },
 ]
 
 onMounted(() => refresh('get_apps_status'))
