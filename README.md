@@ -1,4 +1,6 @@
-# Mitsabo PC 0.1
+# Mitsabo PC
+
+Dernière version : voir l'onglet [Releases](https://github.com/Andoromain/mitsabo-pc/releases) (zip de la clé `mitsabo-pc-<version>-usb.zip`).
 
 Kit de maintenance Windows 10/11 portable sur clé USB, avec un agent IA (API Claude) qui diagnostique, propose et applique des corrections après validation du technicien.
 
@@ -110,12 +112,13 @@ Aucune dépendance externe (Go 1.24+, bibliothèque standard uniquement).
 ## GitHub Actions
 
 - **CI** (à chaque push sur `main`) : format, vet, tests, compilation de `mitsabo.exe` (artefact `mitsabo-pc-usb`), puis sur un runner Windows : vérification de la syntaxe des scripts PowerShell et exécution réelle du diagnostic rapide (artefact `rapport-windows-runner` avec le rapport HTML et le journal).
-- **Release** : onglet *Actions → Release → Run workflow*, saisir la nouvelle version (ex. `v0.2`). Le workflow compile, crée le zip de la clé et publie la release avec `mitsabo.exe`, `mitsabo-pc-<version>-usb.zip` et `SHA256SUMS.txt`. Pousser un tag `v*` déclenche la même chose.
+- **Release** : onglet *Actions → Release → Run workflow*, saisir la nouvelle version (ex. `v0.7`). Le workflow compile, crée le zip de la clé et publie la release avec `mitsabo.exe`, `mitsabo-pc-<version>-usb.zip` et `SHA256SUMS.txt`. Pousser un tag `v*` déclenche la même chose.
 
 ## Architecture
 
 ```
 cmd/mitsabo        interface console (menu, confirmations)
+gui                 interface graphique MitsaboPC.exe (Wails + Vue 3 + Vuetify)
 internal/tools      outils + scripts PowerShell embarqués
 internal/ps         exécution PowerShell / commandes natives (UTF-8, UTF-16 de sfc)
 internal/session    exécution, confirmations, point de restauration, journal
@@ -124,7 +127,7 @@ internal/report     constats automatiques, rapport HTML, historique
 internal/config     config.json, clé API chiffrée
 ```
 
-La console n'est qu'une implémentation de l'interface `agent.UI` (Assistant, ToolStart, ToolEnd, Confirm, Info). La future interface graphique Wails + Vue 3 + Vuetify implémentera la même interface et réutilisera `tools`, `session`, `agent` et `report` sans modification.
+La console (`consoleUI`, `cmd/mitsabo/main.go`) et l'interface graphique (`guiUI`, `gui/app.go`) sont deux implémentations de la même interface `agent.UI` (Assistant, ToolStart, ToolEnd, Confirm, Info). Elles réutilisent `tools`, `session`, `agent` et `report` sans modification.
 
 ## Limites connues
 
