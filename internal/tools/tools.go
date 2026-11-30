@@ -34,9 +34,12 @@ type Tool struct {
 	Kind        Kind
 	Schema      map[string]any
 	Timeout     time.Duration
-	script      string
-	validate    func(in map[string]any) error
-	native      func(ctx context.Context, in map[string]any) (string, error)
+	// NoRestore : action qui ne modifie pas le système (téléchargement sur
+	// la clé, mesure) : pas de point de restauration automatique avant.
+	NoRestore bool
+	script    string
+	validate  func(in map[string]any) error
+	native    func(ctx context.Context, in map[string]any) (string, error)
 }
 
 // Run exécute l'outil et renvoie un texte (JSON le plus souvent).

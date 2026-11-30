@@ -93,7 +93,7 @@ func (s *Session) Exec(ctx context.Context, name string, input map[string]any, c
 			c.Output = `{"dry_run":true,"message":"Mode simulation : action non exécutée."}`
 			return s.record(c)
 		}
-		if name != "create_restore_point" && !s.restoreDone {
+		if name != "create_restore_point" && !t.NoRestore && !s.restoreDone {
 			if s.OnInfo != nil {
 				s.OnInfo("Création d'un point de restauration avant la première action…")
 			}

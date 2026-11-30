@@ -51,7 +51,7 @@ func init() {
 		Description: "État du pare-feu Windows par profil (domaine, privé, public), type de réseau actif, pare-feu tiers, nombre de règles entrantes autorisées."})
 
 	// ---------------- ACTIONS ----------------
-	register(&Tool{Name: "speed_test", Label: "Test de débit Internet", Kind: Action, Timeout: 2 * time.Minute,
+	register(&Tool{Name: "speed_test", NoRestore: true, Label: "Test de débit Internet", Kind: Action, Timeout: 2 * time.Minute,
 		Description: "Mesure le débit descendant et montant, la latence et la gigue (serveurs Cloudflare). Profil « leger » : 70 Mo de données au maximum ; « complet » : 400 Mo au maximum. Consomme du forfait : préférer « leger » sur une connexion limitée.",
 		Schema:      obj(map[string]any{"profile": map[string]any{"type": "string", "enum": []string{"leger", "complet"}}}),
 		native: func(ctx context.Context, in map[string]any) (string, error) {

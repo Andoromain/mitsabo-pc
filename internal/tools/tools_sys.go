@@ -27,7 +27,7 @@ func init() {
 		native: func(ctx context.Context, in map[string]any) (string, error) {
 			return jsonOf(sysinternals.GetStatus(usbBase())), nil
 		}})
-	register(&Tool{Name: "sysinternals_install", Label: "Installer Sysinternals sur la clé", Kind: Action, Timeout: 15 * time.Minute,
+	register(&Tool{Name: "sysinternals_install", Label: "Installer Sysinternals sur la clé", Kind: Action, Timeout: 15 * time.Minute, NoRestore: true,
 		Description: "Télécharge la suite Microsoft Sysinternals depuis le site officiel (download.sysinternals.com, environ 50 Mo) et l'installe sur la clé dans tools\\sysinternals. Ne modifie pas le PC. Sert aussi à la mettre à jour.",
 		native: func(ctx context.Context, in map[string]any) (string, error) {
 			st, err := sysinternals.Install(ctx, usbBase(), "")
@@ -52,16 +52,22 @@ func init() {
 			if perr != nil {
 				return result(false, ps.Tail(out, 5), perr), nil
 			}
-			susp := 0
+			high, unsigned, orphans := 0, 0, 0
 			byCat := map[string]int{}
 			for _, e := range list {
-				if len(e.Suspicious) > 0 {
-					susp++
+				switch {
+				case e.Orphan:
+					orphans++
+				case e.Risk == "élevé":
+					high++
+					unsigned++
+				case e.Risk != "":
+					unsigned++
 				}
 				byCat[e.Category]++
 			}
-			return jsonOf(map[string]any{"total": len(list), "suspicious_count": susp, "by_category": byCat, "entries": list,
-				"note": "Signature non vérifiée ne veut pas dire virus : de nombreux petits logiciels ne sont pas signés. Vérifier l'éditeur et le chemin."}), nil
+			return jsonOf(map[string]any{"total": len(list), "suspicious_count": high, "unsigned_count": unsigned, "orphan_count": orphans, "by_category": byCat, "entries": list,
+				"note": "suspicious_count : non signés lancés depuis AppData, Temp ou ProgramData (à vérifier en priorité). Signature non vérifiée ne veut pas dire virus : beaucoup de petits logiciels ne sont pas signés. Les entrées orphelines (fichier introuvable) sont sans danger."}), nil
 		}})
 	register(&Tool{Name: "get_unsigned_files", Label: "Sigcheck : fichiers non signés", Kind: Read, Timeout: 12 * time.Minute,
 		Description: "Analyse Sysinternals Sigcheck : liste les exécutables et pilotes NON signés d'un dossier (défaut : pilotes de Windows, C:\\Windows\\System32\\drivers). Un pilote non signé y est anormal sur Windows 10/11.",

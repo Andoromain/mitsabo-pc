@@ -14,6 +14,51 @@
       <template #item.reboot="{ item }"><v-icon v-if="item.reboot" icon="mdi-restart" color="warning" size="18" /></template>
     </v-data-table>
   </v-card>
+  <v-row class="mb-2">
+    <v-col cols="12" lg="7">
+      <v-card class="h-100">
+        <CardTitle title="Historique Windows Update" :subtitle="hist ? `${hist.total} installation(s) · ${hist.failed_count} échec(s)` : ''" icon="mdi-history" :color="hist?.repeated_failures?.length ? 'warning' : 'primary'">
+          <div class="d-flex ga-2">
+            <v-btn icon="mdi-refresh" variant="tonal" :loading="store.loading.get_update_history" @click="refresh('get_update_history')" />
+            <v-btn color="warning" variant="flat" prepend-icon="mdi-wrench" :loading="store.loading.reset_windows_update" @click="resetWU">Réparer</v-btn>
+          </div>
+        </CardTitle>
+        <v-card-text v-if="hist">
+          <v-alert v-for="r in hist.repeated_failures" :key="r.title" type="warning" variant="tonal" density="compact" class="mb-2">
+            Échoue {{ r.failures }} fois : {{ r.title }}
+          </v-alert>
+          <v-alert v-if="!hist.failed_count" type="success" variant="tonal" density="compact" class="mb-2">Aucun échec d'installation récent.</v-alert>
+          <v-list density="compact" class="bg-transparent">
+            <v-list-item v-for="(h, i) in histItems" :key="i" :title="h.title" :subtitle="fmtDate(h.date) + (h.code ? ` · ${h.code}` : '') + (h.hint ? ` · ${h.hint}` : '')">
+              <template #prepend>
+                <v-icon :icon="h.failed ? 'mdi-close-circle' : 'mdi-check-circle'" :color="h.failed ? 'error' : 'success'" />
+              </template>
+            </v-list-item>
+          </v-list>
+          <v-btn v-if="hist.history.length > 8" variant="text" size="small" @click="allHist = !allHist">{{ allHist ? 'Moins' : `Tout afficher (${hist.history.length})` }}</v-btn>
+        </v-card-text>
+      </v-card>
+    </v-col>
+    <v-col cols="12" lg="5">
+      <v-card class="h-100">
+        <CardTitle title="Imprimantes" :subtitle="prn ? `Spouleur : ${prn.spooler || '—'} · ${prn.spool_files} fichier(s) dans la file` : ''" icon="mdi-printer-outline" :color="prnBlocked ? 'warning' : 'primary'">
+          <div class="d-flex ga-2">
+            <v-btn icon="mdi-refresh" variant="tonal" :loading="store.loading.get_printers" @click="refresh('get_printers')" />
+            <v-btn color="warning" variant="flat" prepend-icon="mdi-printer-off-outline" :loading="store.loading.clear_print_queue" @click="clearQueue">Débloquer</v-btn>
+          </div>
+        </CardTitle>
+        <v-list v-if="prn" density="compact" class="bg-transparent">
+          <v-list-item v-for="p in prn.printers" :key="p.name" :title="p.name" :subtitle="`${p.status || '—'} · ${p.port}`">
+            <template #prepend><v-icon :icon="p.default ? 'mdi-star' : 'mdi-printer'" :color="p.default ? 'amber' : undefined" /></template>
+            <template #append>
+              <v-chip v-if="p.jobs" size="small" :color="p.jobs_error ? 'error' : 'info'" variant="tonal">{{ p.jobs }} travail(aux)</v-chip>
+            </template>
+          </v-list-item>
+        </v-list>
+      </v-card>
+    </v-col>
+  </v-row>
+
   <v-row>
     <v-col v-for="a in actions" :key="a.tool" cols="12" md="6" xl="4">
       <v-card class="h-100 d-flex flex-column">
@@ -58,10 +103,35 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { store, ensure, runAction, refresh, fmt } from '../store'
+import { store, ensure, runAction, refresh, fmt, fmtDate } from '../store'
 import CardTitle from '../components/CardTitle.vue'
 
-onMounted(() => ensure('get_power_plan'))
+onMounted(() => ensure('get_power_plan', 'get_update_history', 'get_printers'))
+
+const hist = computed(() => store.results.get_update_history)
+const allHist = ref(false)
+const histItems = computed(() => {
+  const h = hist.value?.history || []
+  return allHist.value ? h : h.slice(0, 8)
+})
+async function resetWU() {
+  const r = await runAction('reset_windows_update', {}, {
+    title: 'Réparer Windows Update ?',
+    text: 'Arrêt des services de mise à jour, renommage des caches SoftwareDistribution et catroot2 (conservés en .old), puis redémarrage des services. Les mises à jour déjà installées restent. À compléter par DISM puis SFC.',
+    refreshAfter: ['get_update_history'],
+  })
+  if (r) results.reset_windows_update = r
+}
+const prn = computed(() => store.results.get_printers)
+const prnBlocked = computed(() => prn.value?.printers?.some((p) => p.jobs_error) || false)
+async function clearQueue() {
+  const r = await runAction('clear_print_queue', {}, {
+    title: "Vider la file d'impression ?",
+    text: `Tous les documents en attente (${prn.value?.spool_files ?? 0} fichier(s)) seront supprimés et le spouleur redémarré. Il faudra relancer les impressions.`,
+    refreshAfter: ['get_printers'],
+  })
+  if (r) results.clear_print_queue = r
+}
 
 const results = reactive({})
 const pending = computed(() => store.results.get_pending_updates)

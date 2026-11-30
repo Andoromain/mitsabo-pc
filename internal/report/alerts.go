@@ -417,7 +417,7 @@ func Analyze(latest map[string]string) ([]Alert, Metrics) {
 
 	if a := decodeMap(latest["get_autoruns"]); a != nil {
 		if n, ok := num(a["suspicious_count"]); ok && n > 0 {
-			add(Warn, "Sécurité", fmt.Sprintf("Autoruns : %.0f élément(s) de démarrage à vérifier (non signés, orphelins ou dans un dossier temporaire).", n), "Voir la page Sysinternals.")
+			add(Warn, "Sécurité", fmt.Sprintf("Autoruns : %.0f programme(s) non signé(s) lancé(s) au démarrage depuis un dossier utilisateur ou temporaire.", n), "Vérifier l'éditeur (page Sysinternals) et lancer une analyse Defender.")
 		}
 	}
 

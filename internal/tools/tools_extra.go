@@ -192,7 +192,7 @@ func init() {
 		}})
 
 	// ---------------- ACTIONS ----------------
-	register(&Tool{Name: "disk_benchmark", Label: "Test de vitesse du disque", Kind: Action, Timeout: 10 * time.Minute,
+	register(&Tool{Name: "disk_benchmark", NoRestore: true, Label: "Test de vitesse du disque", Kind: Action, Timeout: 10 * time.Minute,
 		Description: "Mesure la vitesse réelle d'un lecteur (lecture/écriture séquentielles 1 Mo et aléatoires 4 Ko, sans cache) avec un fichier temporaire supprimé à la fin. À éviter sur un disque en mauvaise santé.",
 		Schema: obj(map[string]any{
 			"drive":   str("Lecteur, ex. C: (défaut : lecteur système)"),

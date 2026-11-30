@@ -29,12 +29,14 @@ const LABELS = {
   disk_benchmark: 'Test de vitesse du disque', schedule_memory_test: 'Programmer le test de la RAM', defender_update: 'Mettre à jour Defender',
   defender_scan: 'Analyse antivirus Defender', install_updates: 'Installer les mises à jour', activate_windows: 'Activer Windows (clé officielle)',
   get_wifi: 'Wi-Fi : signal et réseaux voisins', get_network_diagnostics: 'Diagnostic réseau', ping_test: 'Test de ping', get_network_connections: 'Connexions réseau actives', get_firewall_status: 'Pare-feu', speed_test: 'Test de débit Internet', renew_ip: "Renouveler l'adresse IP", set_dns: 'Changer les serveurs DNS', restart_adapter: 'Redémarrer une carte réseau',
+  get_sysinternals_status: 'Sysinternals : état', sysinternals_install: 'Installer Sysinternals sur la clé', get_autoruns: 'Autoruns : tout ce qui démarre', get_unsigned_files: 'Sigcheck : fichiers non signés', find_file_locks: 'Handle : fichiers verrouillés',
+  get_printers: 'Imprimantes', clear_print_queue: "Débloquer la file d'impression", get_update_history: 'Historique Windows Update', reset_windows_update: 'Réparer Windows Update', get_bitlocker_status: 'BitLocker',
   get_crash_dumps: 'Analyse des minidumps', get_crash_dumps_quick: 'Minidumps (lecture rapide)', enable_minidumps: 'Activer les vidages mémoire',
 }
 const DIAG = ['get_system_info', 'get_top_processes', 'get_startup_items', 'get_disk_info', 'get_cleanup_estimate', 'get_event_errors',
   'get_failed_services', 'get_boot_performance', 'get_updates_security', 'get_power_plan', 'get_network_info',
-  'get_smart_details', 'get_memory_info', 'get_temperatures', 'get_battery', 'get_drivers', 'get_license_status', 'get_bsod_analysis', 'get_security_audit', 'get_crash_dumps_quick', 'get_wifi', 'get_firewall_status']
-const DUR = [3.0, 4.2, 1.5, 3.7, 0.7, 0.7, 2.8, 0.5, 4.5, 0.5, 12.1, 1.8, 0.7, 2.5, 0.5, 5.4, 1.4, 0.5, 1.1, 0.3, 4.1, 2.2]
+  'get_smart_details', 'get_memory_info', 'get_temperatures', 'get_battery', 'get_drivers', 'get_license_status', 'get_bsod_analysis', 'get_security_audit', 'get_crash_dumps_quick', 'get_wifi', 'get_firewall_status', 'get_update_history', 'get_bitlocker_status']
+const DUR = [3.0, 4.2, 1.5, 3.7, 0.7, 0.7, 2.8, 0.5, 4.5, 0.5, 12.1, 1.8, 0.7, 2.5, 0.5, 5.4, 1.4, 0.5, 1.1, 0.3, 4.1, 2.2, 3.4, 0.9]
 
 const state = { done: new Set(), dry: false, unlocked: false, model: 'claude-sonnet-5-5', hasKey: true, cpu: 12 }
 const raw = data.raw
@@ -102,6 +104,19 @@ export const backend = {
       emit('diag:done', summary())
     })()
   },
+  async SysTools() {
+    const desc = {
+      procexp: 'Process Explorer : processus, DLL et handles en détail, vérification VirusTotal',
+      procmon: "Process Monitor : toute l'activité fichiers, registre et processus en temps réel",
+      tcpview: 'TCPView : connexions réseau en temps réel par programme',
+      autoruns: 'Autoruns : tout ce qui démarre avec Windows (services, pilotes, tâches, extensions)',
+      rammap: 'RAMMap : utilisation détaillée de la mémoire vive',
+      diskmon: 'DiskMon : activité du disque en temps réel',
+      ZoomIt: "ZoomIt : zoom et annotation de l'écran pour expliquer au client",
+    }
+    return Object.entries(desc).map(([name, description]) => ({ name, description, available: true }))
+  },
+  async LaunchSysinternals() {},
   async SaveReport() {
     await sleep(400)
     return 'E:\\mitsabo-pc\\rapports\\' + data.snapshot.machine + '\\2026-11-29_15-31-23.html'

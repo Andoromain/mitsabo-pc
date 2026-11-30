@@ -42,6 +42,8 @@ type Status struct {
 	Files     int    `json:"files"`
 	SizeMB    int64  `json:"size_mb"`
 	Date      string `json:"date,omitempty"`
+	// DownloadMB : taille de l'archive téléchargée (installation seulement).
+	DownloadMB int64 `json:"download_mb,omitempty"`
 }
 
 // GetStatus inspecte le dossier.
@@ -93,15 +95,20 @@ func Install(ctx context.Context, base, url string) (Status, error) {
 		tmp.Close()
 		return Status{}, fmt.Errorf("téléchargement refusé (HTTP %d)", resp.StatusCode)
 	}
-	if _, err := io.Copy(tmp, resp.Body); err != nil {
+	n, err := io.Copy(tmp, resp.Body)
+	if err != nil {
 		tmp.Close()
 		return Status{}, fmt.Errorf("téléchargement interrompu : %w", err)
 	}
 	tmp.Close()
-	if err := unzip(tmp.Name(), dir); err != nil {
+	err = unzip(tmp.Name(), dir)
+	os.Remove(tmp.Name())
+	if err != nil {
 		return Status{}, err
 	}
-	return GetStatus(base), nil
+	st := GetStatus(base)
+	st.DownloadMB = n >> 20
+	return st, nil
 }
 
 func unzip(src, dst string) error {
@@ -113,7 +120,8 @@ func unzip(src, dst string) error {
 	for _, f := range r.File {
 		// La suite est à plat : on ignore dossiers et chemins suspects.
 		name := filepath.Base(f.Name)
-		if f.FileInfo().IsDir() || name == "." || strings.Contains(f.Name, "..") || filepath.IsAbs(f.Name) {
+		// Versions ARM64 (…64a.exe) inutiles sur un PC x64 : place gagnée sur la clé.
+		if f.FileInfo().IsDir() || name == "." || strings.Contains(f.Name, "..") || filepath.IsAbs(f.Name) || reARM.MatchString(name) {
 			continue
 		}
 		rc, err := f.Open()
@@ -163,9 +171,15 @@ type AutorunEntry struct {
 	ImagePath   string   `json:"image_path"`
 	Launch      string   `json:"launch"`
 	Suspicious  []string `json:"suspicious,omitempty"`
+	Orphan      bool     `json:"orphan,omitempty"`
+	// Risk : "élevé" (non signé lancé depuis un dossier modifiable par
+	// l'utilisateur), "faible" (non signé ailleurs), vide sinon.
+	Risk string `json:"risk,omitempty"`
 }
 
-var reRiskyPath = regexp.MustCompile(`(?i)\\(AppData\\Local\\Temp|Windows\\Temp|Users\\Public)\\|\\AppData\\Roaming\\[^\\]+\.(exe|dll|bat|vbs|js|ps1)$`)
+// Dossiers modifiables sans droits administrateur : un exécutable non signé
+// lancé au démarrage depuis l'un d'eux est typique d'un logiciel malveillant.
+var reRiskyPath = regexp.MustCompile(`(?i)\\(AppData|Temp|Users\\Public)\\|\\ProgramData\\[^\\]+\.(exe|dll|bat|cmd|vbs|js|ps1)$`)
 
 // ParseAutoruns décode la sortie CSV d'autorunsc (-c), en-tête compris.
 func ParseAutoruns(out string) ([]AutorunEntry, error) {
@@ -204,15 +218,28 @@ func ParseAutoruns(out string) ([]AutorunEntry, error) {
 			continue
 		}
 		e.Verified = strings.HasPrefix(e.Signer, "(Verified)")
-		e.Signer = strings.TrimSpace(strings.TrimPrefix(strings.TrimPrefix(e.Signer, "(Verified)"), "(Not verified)"))
+		e.Signer = stripVerified(e.Signer)
+		e.Company = stripVerified(e.Company)
+		if strings.Contains(strings.ToLower(e.ImagePath), "file not found") {
+			// Entrée orpheline : sans danger. Les Known DLLs absentes
+			// (WoW64, émulation ARM) sont normales sur beaucoup de PC.
+			if e.Category == "Known DLLs" {
+				continue
+			}
+			e.Orphan = true
+			list = append(list, e)
+			continue
+		}
+		risky := reRiskyPath.MatchString(e.ImagePath) || reRiskyPath.MatchString(e.Launch)
 		if !e.Verified {
 			e.Suspicious = append(e.Suspicious, "signature non vérifiée")
+			e.Risk = "faible"
+			if risky {
+				e.Risk = "élevé"
+			}
 		}
-		if strings.Contains(strings.ToLower(e.ImagePath), "file not found") {
-			e.Suspicious = append(e.Suspicious, "fichier introuvable (entrée orpheline)")
-		}
-		if reRiskyPath.MatchString(e.ImagePath) || reRiskyPath.MatchString(e.Launch) {
-			e.Suspicious = append(e.Suspicious, "lancé depuis un dossier temporaire ou utilisateur")
+		if risky && !e.Verified {
+			e.Suspicious = append(e.Suspicious, "dossier utilisateur ou temporaire")
 		}
 		list = append(list, e)
 	}
@@ -257,7 +284,8 @@ func ParseSigcheck(out string) ([]UnsignedFile, error) {
 	}
 	out2 := []UnsignedFile{}
 	for _, row := range rows[1:] {
-		if p := get(row, "Path"); p != "" {
+		// Sigcheck écrit aussi des messages (« No matching files were found. »).
+		if p := get(row, "Path"); strings.Contains(p, `:\`) || strings.HasPrefix(p, `\\`) {
 			out2 = append(out2, UnsignedFile{Path: p, Verified: get(row, "Verified"), Date: get(row, "Date"), Publisher: get(row, "Publisher"),
 				Company: get(row, "Company"), Product: get(row, "Product"), Version: get(row, "File version")})
 		}
@@ -302,3 +330,12 @@ var GUITools = map[string]string{
 	"diskmon":  "DiskMon : activité du disque en temps réel",
 	"ZoomIt":   "ZoomIt : zoom et annotation de l'écran pour expliquer au client",
 }
+
+var reVerified = regexp.MustCompile(`(?i)^\((not )?verified\)\s*`)
+
+// stripVerified retire le préfixe « (Verified) » / « (Not Verified) ».
+func stripVerified(s string) string {
+	return strings.TrimSpace(reVerified.ReplaceAllString(strings.TrimSpace(s), ""))
+}
+
+var reARM = regexp.MustCompile(`(?i)(64a|a64)\.(exe|dll|sys)$`)

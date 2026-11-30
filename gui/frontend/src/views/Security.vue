@@ -23,6 +23,27 @@
 
     <v-col cols="12" md="6" lg="4">
       <v-card class="h-100">
+        <CardTitle title="BitLocker" icon="mdi-lock-outline" :color="bl?.any_encrypted ? 'info' : 'primary'" :subtitle="bl && !bl.available ? bl.reason : ''">
+          <v-btn icon="mdi-refresh" variant="tonal" :loading="store.loading.get_bitlocker_status" @click="refresh('get_bitlocker_status')" />
+        </CardTitle>
+        <v-card-text v-if="bl?.available">
+          <v-list density="compact" class="bg-transparent">
+            <v-list-item v-for="v in bl.volumes" :key="v.drive" :title="`${v.drive} · ${v.status}`" :subtitle="`${v.encrypted_pct ?? 0} % chiffré · ${v.protectors.join(', ') || 'aucun protecteur'}`">
+              <template #prepend><v-icon :icon="v.protection === 'On' ? 'mdi-lock' : 'mdi-lock-open-variant-outline'" :color="v.protection === 'On' ? 'success' : undefined" /></template>
+              <template #append>
+                <v-chip v-if="v.protection === 'On' && !v.has_recovery_password" size="small" color="warning" variant="tonal">Pas de mot de passe de récupération</v-chip>
+              </template>
+            </v-list-item>
+          </v-list>
+          <v-alert v-if="bl.any_encrypted" type="info" variant="tonal" density="compact" class="mt-2 text-body-2">
+            Avant de toucher au BIOS, à la carte mère ou au disque : vérifier que le client a sa clé de récupération (account.microsoft.com/devices/recoverykey). La clé n'est jamais affichée ici.
+          </v-alert>
+        </v-card-text>
+      </v-card>
+    </v-col>
+
+    <v-col cols="12" md="6" lg="4">
+      <v-card class="h-100">
         <CardTitle title="Protection antivirus" icon="mdi-shield-half-full" :color="def && !def.realtime_protection ? 'error' : 'success'" />
         <v-card-text v-if="upd">
           <v-list density="compact" class="bg-transparent">
@@ -185,7 +206,7 @@ import { computed, onMounted, ref } from 'vue'
 import { store, refresh, ensure, runAction, fmtDate } from '../store'
 import CardTitle from '../components/CardTitle.vue'
 
-onMounted(() => ensure('get_updates_security', 'get_event_errors', 'get_failed_services', 'get_license_status', 'get_bsod_analysis', 'get_security_audit'))
+onMounted(() => ensure('get_bitlocker_status', 'get_updates_security', 'get_event_errors', 'get_failed_services', 'get_license_status', 'get_bsod_analysis', 'get_security_audit'))
 
 const lic = computed(() => store.results.get_license_status)
 const otherProducts = computed(() => (lic.value?.products || []).filter((p) => p.product !== 'Windows'))
@@ -233,6 +254,7 @@ async function defScan(type) {
 }
 
 const upd = computed(() => store.results.get_updates_security)
+const bl = computed(() => store.results.get_bitlocker_status)
 const def = computed(() => upd.value?.defender)
 const ev = computed(() => store.results.get_event_errors)
 const svc = computed(() => store.results.get_failed_services?.stopped_auto_services || [])
