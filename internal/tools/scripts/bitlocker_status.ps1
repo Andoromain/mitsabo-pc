@@ -1,4 +1,5 @@
 # Lecture seule. La clé de récupération n'est jamais affichée.
+$st = @{ FullyDecrypted = 'Non chiffré'; FullyEncrypted = 'Chiffré'; EncryptionInProgress = 'Chiffrement en cours'; DecryptionInProgress = 'Déchiffrement en cours'; EncryptionPaused = 'Chiffrement en pause'; DecryptionPaused = 'Déchiffrement en pause' }
 $vols = @()
 try {
     $vols = @(Get-BitLockerVolume -ErrorAction Stop | ForEach-Object {
@@ -7,7 +8,7 @@ try {
                 drive          = $_.MountPoint
                 type           = [string]$_.VolumeType
                 protection     = [string]$_.ProtectionStatus
-                status         = [string]$_.VolumeStatus
+                status         = if ($st["$($_.VolumeStatus)"]) { $st["$($_.VolumeStatus)"] } else { [string]$_.VolumeStatus }
                 encrypted_pct  = $_.EncryptionPercentage
                 method         = [string]$_.EncryptionMethod
                 protectors     = $types

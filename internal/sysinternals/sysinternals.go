@@ -67,7 +67,7 @@ func GetStatus(base string) Status {
 }
 
 // Essentials : archives individuelles des outils utilisés par Mitsabo
-// (quelques dizaines de Mo au lieu de plusieurs centaines pour la suite).
+// (≈ 250 Mo au lieu de ≈ 360 Mo pour la suite complète).
 var Essentials = []string{"Autoruns", "Sigcheck", "Handle", "ProcessExplorer", "ProcessMonitor", "TCPView", "RAMMap", "DiskMon", "ZoomIt"}
 
 // FilesURL : dossier officiel des archives Sysinternals.

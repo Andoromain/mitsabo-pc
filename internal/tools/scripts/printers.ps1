@@ -21,7 +21,7 @@ $files = @(Get-ChildItem $spool -File -ErrorAction SilentlyContinue)
 [ordered]@{
     printers       = $printers
     default        = $default
-    spooler        = if ($sp) { [string]$sp.Status } else { $null }
+    spooler        = if (-not $sp) { $null } elseif ("$($sp.Status)" -eq 'Running') { 'Démarré' } else { 'Arrêté' }
     spool_files    = $files.Count
     spool_mb       = [math]::Round(($files | Measure-Object Length -Sum).Sum / 1MB, 1)
 }

@@ -64,7 +64,7 @@ Skills : `pc-lent`, `disque-plein`, `demarrage-lent`, `ecran-bleu`, `disque-defa
 
 ## Sysinternals
 
-La suite Microsoft Sysinternals n'est pas incluse dans le dépôt : le bouton « Installer sur la clé » (ou l'outil `sysinternals_install`) télécharge depuis download.sysinternals.com, dans `tools\sysinternals`, les outils essentiels (Autoruns, Sigcheck, Handle, Process Explorer, Process Monitor, TCPView, RAMMap, DiskMon, ZoomIt) ou, sur option, la suite complète (≈ 360 Mo à télécharger, versions ARM64 ignorées). Mitsabo utilise ensuite les versions ligne de commande (Autoruns, Sigcheck, Handle) pour l'analyse et l'agent, et la page Sysinternals ouvre les outils graphiques (Process Explorer, Process Monitor, TCPView, Autoruns, RAMMap, DiskMon, ZoomIt). Les outils sont lancés avec `-accepteula`, ce qui enregistre l'acceptation de la licence dans le registre de l'utilisateur sur le PC.
+La suite Microsoft Sysinternals n'est pas incluse dans le dépôt : le bouton « Installer sur la clé » (ou l'outil `sysinternals_install`) télécharge depuis download.sysinternals.com, dans `tools\sysinternals`, les outils essentiels (Autoruns, Sigcheck, Handle, Process Explorer, Process Monitor, TCPView, RAMMap, DiskMon, ZoomIt) (≈ 250 Mo à télécharger, 220 Mo sur la clé) ou, sur option, la suite complète (≈ 360 Mo, 445 Mo sur la clé ; versions ARM64 ignorées). Mitsabo utilise ensuite les versions ligne de commande (Autoruns, Sigcheck, Handle) pour l'analyse et l'agent, et la page Sysinternals ouvre les outils graphiques (Process Explorer, Process Monitor, TCPView, Autoruns, RAMMap, DiskMon, ZoomIt). Les outils sont lancés avec `-accepteula`, ce qui enregistre l'acceptation de la licence dans le registre de l'utilisateur sur le PC.
 
 ## Analyse des écrans bleus
 

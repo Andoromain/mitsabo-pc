@@ -4,7 +4,7 @@ description: Audit de sécurité approfondi avec Sysinternals (Autoruns, Sigchec
 ---
 # Audit de sécurité approfondi : procédure
 
-Nécessite la suite Sysinternals sur la clé (get_sysinternals_status ; sinon sysinternals_install : outils essentiels, quelques dizaines de Mo).
+Nécessite la suite Sysinternals sur la clé (get_sysinternals_status ; sinon sysinternals_install : outils essentiels, ≈ 250 Mo).
 
 ## 1. Collecte
 1. get_autoruns : tous les points de démarrage non-Microsoft avec signatures.

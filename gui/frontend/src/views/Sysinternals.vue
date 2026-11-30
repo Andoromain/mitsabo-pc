@@ -9,24 +9,21 @@
       </div>
     </CardTitle>
     <v-card-text class="text-body-2 text-medium-emphasis pt-0">
-      Outils officiels Microsoft téléchargés depuis download.sysinternals.com dans le dossier tools\sysinternals de la clé : les 9 outils essentiels par défaut (quelques dizaines de Mo), ou toute la suite. Rien n'est installé sur le PC.
+      Outils officiels Microsoft téléchargés depuis download.sysinternals.com dans le dossier tools\sysinternals de la clé : les 9 outils essentiels par défaut (≈ 250 Mo à télécharger, 220 Mo sur la clé), ou toute la suite (≈ 360 Mo, 445 Mo sur la clé). Rien n'est installé sur le PC.
     </v-card-text>
   </v-card>
 
   <v-row class="mb-2">
-    <v-col v-for="t in guiTools" :key="t.name" cols="12" sm="6" lg="4" xl="3">
-      <v-card class="h-100 d-flex flex-column" :disabled="!t.available">
+    <v-col v-for="t in guiTools" :key="t.name" cols="12" md="6" xl="4">
+      <v-card class="h-100" :disabled="!t.available" @click="launch(t.name)">
         <v-card-item>
           <template #prepend>
             <v-avatar color="primary" variant="tonal" rounded="lg" size="40"><v-icon :icon="icons[t.name] || 'mdi-application-outline'" /></v-avatar>
           </template>
           <v-card-title class="text-subtitle-1 font-weight-bold">{{ t.title }}</v-card-title>
+          <v-card-subtitle class="text-wrap">{{ t.text }}</v-card-subtitle>
+          <template #append><v-icon icon="mdi-open-in-new" color="primary" /></template>
         </v-card-item>
-        <v-card-text class="flex-grow-1 text-body-2">{{ t.text }}</v-card-text>
-        <v-card-actions class="px-4 pb-4">
-          <v-spacer />
-          <v-btn variant="tonal" color="primary" prepend-icon="mdi-open-in-new" @click="launch(t.name)">Ouvrir</v-btn>
-        </v-card-actions>
       </v-card>
     </v-col>
   </v-row>
@@ -101,7 +98,7 @@
               <tr v-for="l in locks.locks.slice(0, 50)" :key="l.pid + l.path">
                 <td class="font-weight-medium">{{ l.process }}</td>
                 <td>{{ l.pid }}</td>
-                <td class="text-caption text-truncate path">{{ l.path }}</td>
+                <td><div class="text-caption text-truncate lock-path" :title="l.path">{{ l.path }}</div></td>
                 <td><v-btn size="small" variant="text" color="error" icon="mdi-close-circle-outline" @click="kill(l)" /></td>
               </tr>
             </tbody>
@@ -153,7 +150,8 @@ const guiTools = computed(() =>
     .sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name))
     .map((t) => {
       const [title, ...rest] = t.description.split(' : ')
-      return { ...t, title, text: rest.join(' : ') }
+      const text = rest.join(' : ')
+      return { ...t, title, text: text.charAt(0).toUpperCase() + text.slice(1) }
     }),
 )
 async function launch(name) {
@@ -206,5 +204,8 @@ async function kill(l) {
 }
 .path {
   max-width: 520px;
+}
+.lock-path {
+  max-width: 340px;
 }
 </style>
