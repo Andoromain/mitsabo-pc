@@ -19,6 +19,7 @@ Objectif : un PC à jour, sécurisé, activé, sans logiciels inutiles, avec un 
 2. Pilotes manquants : indiquer lesquels installer depuis le site du fabricant.
 3. activate_windows si non activé ET clé OEM présente ou fournie par le client (activation officielle uniquement).
 4. defender_update.
+5. install_apps pour les logiciels demandés par le client (Chrome, Firefox, Opera, Teams, Citrix Workspace), APRÈS les mises à jour Windows. Ne pas installer ce que le client n'a pas demandé. Si la connexion du client est mauvaise, les installeurs préparés sur la clé (download_app_installers) sont utilisés.
 
 ## 3. Optimisation
 1. Désactiver au démarrage les logiciels inutiles (garder antivirus, pilotes audio/touchpad, synchronisation utile).

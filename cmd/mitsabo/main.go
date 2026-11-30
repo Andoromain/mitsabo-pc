@@ -116,6 +116,7 @@ func menu() {
   5. Ouvrir le dossier des rapports
   6. Configurer la clé API
   7. Mode simulation : ` + onOff(dryRun) + `
+  8. Installer des logiciels (Chrome, Firefox, Opera, Teams, Citrix…)
   0. Quitter`)
 		switch c.ReadLine("\nChoix : ") {
 		case "1":
@@ -136,6 +137,8 @@ func menu() {
 			setKey()
 		case "7":
 			dryRun = !dryRun
+		case "8":
+			installApps()
 		case "0", "q", "quit":
 			return
 		}
@@ -576,4 +579,93 @@ func truncate(s string, n int) string {
 		return string([]rune(s)[:n]) + "…"
 	}
 	return s
+}
+
+// ---------------------------------------------------------------- logiciels
+
+// installApps : menu d'installation des logiciels courants.
+func installApps() {
+	s := newSession()
+	defer s.Close()
+	ctx, cancel := interruptible()
+	st := s.Exec(ctx, "get_apps_status", nil, nil)
+	cancel()
+	var status struct {
+		Apps []struct {
+			ID        string `json:"id"`
+			Installed bool   `json:"installed"`
+			Version   string `json:"version"`
+			Cached    bool   `json:"cached"`
+		} `json:"apps"`
+	}
+	_ = json.Unmarshal([]byte(st.Output), &status)
+	state := map[string]string{}
+	for _, a := range status.Apps {
+		t := c.Dim + "non installé" + c.Reset
+		if a.Installed {
+			t = c.Green + "installé " + a.Version + c.Reset
+		}
+		if a.Cached {
+			t += c.Dim + " · installeur sur la clé" + c.Reset
+		}
+		state[a.ID] = t
+	}
+	fmt.Println("\n" + c.Bold + "Installer des logiciels" + c.Reset + c.Dim + "  (site officiel de l'éditeur, signature vérifiée, installation silencieuse)" + c.Reset)
+	for i, a := range tools.Apps {
+		fmt.Printf("  %d. %-18s %s\n", i+1, a.Name, state[a.ID])
+	}
+	fmt.Println("  T. Tous    P. Préparer la clé (télécharger sans installer)    0. Retour")
+	ch := strings.ToUpper(strings.TrimSpace(c.ReadLine("\nNuméros séparés par des virgules (ex. 1,2,4) : ")))
+	if ch == "" || ch == "0" {
+		return
+	}
+	tool := "install_apps"
+	if strings.HasPrefix(ch, "P") {
+		tool = "download_app_installers"
+		ch = strings.ToUpper(strings.TrimSpace(c.ReadLine("Logiciels à télécharger (numéros ou T) : ")))
+	}
+	var ids []any
+	if ch == "T" {
+		for _, a := range tools.Apps {
+			ids = append(ids, a.ID)
+		}
+	} else {
+		for _, p := range strings.Split(ch, ",") {
+			n, err := strconv.Atoi(strings.TrimSpace(p))
+			if err == nil && n >= 1 && n <= len(tools.Apps) {
+				ids = append(ids, tools.Apps[n-1].ID)
+			}
+		}
+	}
+	if len(ids) == 0 {
+		return
+	}
+	ctx, cancel = interruptible()
+	defer cancel()
+	call := s.Exec(ctx, tool, map[string]any{"apps": ids}, consoleUI{}.Confirm)
+	printStatus(call)
+	var res struct {
+		Results []struct {
+			Name, Status, Version, Error string
+			FromCache                    bool `json:"from_cache"`
+		} `json:"results"`
+	}
+	if json.Unmarshal([]byte(call.Output), &res) == nil {
+		for _, r := range res.Results {
+			col := c.Green
+			if r.Status == "échec" {
+				col = c.Red
+			}
+			line := fmt.Sprintf("  %-18s %s%s%s %s", r.Name, col, r.Status, c.Reset, r.Version)
+			if r.FromCache {
+				line += c.Dim + " (installeur de la clé)" + c.Reset
+			}
+			if r.Error != "" {
+				line += "\n      " + c.Dim + r.Error + c.Reset
+			}
+			fmt.Println(line)
+		}
+	} else if call.Output != "" {
+		fmt.Println(pretty(call.Output))
+	}
 }

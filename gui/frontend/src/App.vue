@@ -82,11 +82,12 @@ import Security from './views/Security.vue'
 import Network from './views/Network.vue'
 import Sysinternals from './views/Sysinternals.vue'
 import Maintenance from './views/Maintenance.vue'
+import Apps from './views/Apps.vue'
 import Assistant from './views/Assistant.vue'
 import Reports from './views/Reports.vue'
 import Settings from './views/Settings.vue'
 
-const views = { dashboard: Dashboard, processes: Processes, startup: Startup, storage: Storage, disks: Disks, hardware: Hardware, crashes: Crashes, security: Security, network: Network, sysinternals: Sysinternals, maintenance: Maintenance, assistant: Assistant, reports: Reports, settings: Settings }
+const views = { dashboard: Dashboard, processes: Processes, startup: Startup, storage: Storage, disks: Disks, hardware: Hardware, crashes: Crashes, security: Security, network: Network, sysinternals: Sysinternals, maintenance: Maintenance, apps: Apps, assistant: Assistant, reports: Reports, settings: Settings }
 
 const nav = [
   { header: 'Analyse' },
@@ -102,6 +103,7 @@ const nav = [
   { value: 'sysinternals', title: 'Sysinternals', icon: 'mdi-toolbox-outline' },
   { header: 'Intervention' },
   { value: 'maintenance', title: 'Maintenance', icon: 'mdi-wrench-outline' },
+  { value: 'apps', title: 'Logiciels', icon: 'mdi-package-down' },
   { value: 'assistant', title: 'Assistant IA', icon: 'mdi-robot-outline' },
   { value: 'reports', title: 'Rapports', icon: 'mdi-file-chart-outline' },
   { value: 'settings', title: 'Paramètres', icon: 'mdi-cog-outline' },

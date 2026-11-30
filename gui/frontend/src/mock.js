@@ -32,6 +32,7 @@ const LABELS = {
   get_sysinternals_status: 'Sysinternals : état', sysinternals_install: 'Installer Sysinternals sur la clé', get_autoruns: 'Autoruns : tout ce qui démarre', get_unsigned_files: 'Sigcheck : fichiers non signés', find_file_locks: 'Handle : fichiers verrouillés',
   virustotal_check: 'VirusTotal : vérifier des fichiers', get_tcp_connections: 'TCPView : connexions par programme', get_unsigned_dlls: 'ListDLLs : DLL non signées', get_cpu_features: 'Coreinfo : virtualisation du processeur',
   find_alternate_streams: 'Streams : flux cachés', get_pending_file_moves: 'PendMoves : opérations au redémarrage', tcp_ping: 'PsPing : latence TCP', capture_process_dump: 'ProcDump : capturer un programme figé',
+  get_apps_status: 'Logiciels courants : état', install_apps: 'Installer des logiciels', download_app_installers: 'Préparer les installeurs sur la clé',
   get_printers: 'Imprimantes', clear_print_queue: "Débloquer la file d'impression", get_update_history: 'Historique Windows Update', reset_windows_update: 'Réparer Windows Update', get_bitlocker_status: 'BitLocker',
   get_crash_dumps: 'Analyse des minidumps', get_crash_dumps_quick: 'Minidumps (lecture rapide)', enable_minidumps: 'Activer les vidages mémoire',
 }

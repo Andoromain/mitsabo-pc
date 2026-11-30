@@ -109,7 +109,11 @@ jobs:
             @{ t = 'find_alternate_streams'; a = @('path=C:\Users\Public') },
             @{ t = 'get_pending_file_moves'; a = @() },
             @{ t = 'tcp_ping'; a = @('target=1.1.1.1:443') },
-            @{ t = 'capture_process_dump'; a = @("pid=$($np.Id)", 'name=powershell'); yes = $true }
+            @{ t = 'capture_process_dump'; a = @("pid=$($np.Id)", 'name=powershell'); yes = $true },
+            @{ t = 'get_apps_status'; a = @() },
+            @{ t = 'download_app_installers'; a = @('apps=chrome,firefox,opera,teams,citrix'); yes = $true },
+            @{ t = 'install_apps'; a = @('apps=chrome,firefox,opera,teams,citrix'); yes = $true },
+            @{ t = 'get_apps_status'; a = @() }
           )
           foreach ($r in $runs) {
             $sw = [Diagnostics.Stopwatch]::StartNew()
