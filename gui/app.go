@@ -505,7 +505,7 @@ func hasArg(a string) bool {
 func (a *App) SysTools() []map[string]any {
 	var out []map[string]any
 	for name, desc := range sysinternals.GUITools {
-		out = append(out, map[string]any{"name": name, "description": desc, "available": sysinternals.Exe(a.baseDir, name) != ""})
+		out = append(out, map[string]any{"name": name, "description": desc, "available": sysinternals.Exe(a.baseDir, name) != "", "essential": sysinternals.Essential(name)})
 	}
 	return out
 }

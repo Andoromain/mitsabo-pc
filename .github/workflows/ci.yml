@@ -83,6 +83,8 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Continue'
+          $np = Start-Process notepad.exe -PassThru
+          Start-Sleep -Seconds 2
           $runs = @(
             @{ t = 'get_folder_sizes'; a = @('path=C:\Windows') },
             @{ t = 'get_installed_programs'; a = @() },
@@ -98,7 +100,16 @@ jobs:
             @{ t = 'get_autoruns'; a = @() },
             @{ t = 'get_unsigned_files'; a = @() },
             @{ t = 'find_file_locks'; a = @('name=C:\Windows\System32\config') },
-            @{ t = 'get_printers'; a = @() }
+            @{ t = 'get_printers'; a = @() },
+            @{ t = 'get_autoruns'; a = @('virustotal=true') },
+            @{ t = 'virustotal_check'; a = @('path=C:\Program Files\7-Zip') },
+            @{ t = 'get_tcp_connections'; a = @() },
+            @{ t = 'get_unsigned_dlls'; a = @() },
+            @{ t = 'get_cpu_features'; a = @() },
+            @{ t = 'find_alternate_streams'; a = @('path=C:\Users\Public') },
+            @{ t = 'get_pending_file_moves'; a = @() },
+            @{ t = 'tcp_ping'; a = @('target=1.1.1.1:443') },
+            @{ t = 'capture_process_dump'; a = @("pid=$($np.Id)", 'name=notepad'); yes = $true }
           )
           foreach ($r in $runs) {
             $sw = [Diagnostics.Stopwatch]::StartNew()

@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -68,7 +69,8 @@ func GetStatus(base string) Status {
 
 // Essentials : archives individuelles des outils utilisés par Mitsabo
 // (≈ 250 Mo au lieu de ≈ 360 Mo pour la suite complète).
-var Essentials = []string{"Autoruns", "Sigcheck", "Handle", "ProcessExplorer", "ProcessMonitor", "TCPView", "RAMMap", "DiskMon", "ZoomIt"}
+var Essentials = []string{"Autoruns", "Sigcheck", "Handle", "ProcessExplorer", "ProcessMonitor", "TCPView", "RAMMap", "DiskMon", "ZoomIt",
+	"ListDlls", "Procdump", "Coreinfo", "Streams", "PendMoves", "PSTools"}
 
 // FilesURL : dossier officiel des archives Sysinternals.
 const FilesURL = "https://download.sysinternals.com/files/"
@@ -200,6 +202,7 @@ type AutorunEntry struct {
 	// Risk : "élevé" (non signé lancé depuis un dossier modifiable par
 	// l'utilisateur), "faible" (non signé ailleurs), vide sinon.
 	Risk string `json:"risk,omitempty"`
+	VT   *VT    `json:"vt,omitempty"`
 }
 
 // Dossiers modifiables sans droits administrateur : un exécutable non signé
@@ -243,6 +246,7 @@ func ParseAutoruns(out string) ([]AutorunEntry, error) {
 			continue
 		}
 		e.Verified = strings.HasPrefix(strings.ToLower(e.Signer), "(verified)")
+		e.VT = ParseVT(get(row, "VT detection"), get(row, "VT permalink"))
 		e.Signer = stripVerified(e.Signer)
 		e.Company = stripVerified(e.Company)
 		if strings.Contains(strings.ToLower(e.ImagePath), "file not found") {
@@ -265,6 +269,14 @@ func ParseAutoruns(out string) ([]AutorunEntry, error) {
 		}
 		if risky && !e.Verified {
 			e.Suspicious = append(e.Suspicious, "dossier utilisateur ou temporaire")
+		}
+		if e.VT != nil && e.VT.Positives > 0 {
+			e.Suspicious = append(e.Suspicious, fmt.Sprintf("VirusTotal : %d/%d antivirus le détectent", e.VT.Positives, e.VT.Total))
+			if e.VT.Positives >= 3 || e.Risk != "" {
+				e.Risk = "élevé"
+			} else if e.Risk == "" {
+				e.Risk = "faible"
+			}
 		}
 		list = append(list, e)
 	}
@@ -347,13 +359,32 @@ func ParseHandle(out string) []Lock {
 
 // GUITools : outils graphiques que l'interface peut ouvrir.
 var GUITools = map[string]string{
-	"procexp":  "Process Explorer : processus, DLL et handles en détail, vérification VirusTotal",
-	"procmon":  "Process Monitor : toute l'activité fichiers, registre et processus en temps réel",
-	"tcpview":  "TCPView : connexions réseau en temps réel par programme",
-	"autoruns": "Autoruns : tout ce qui démarre avec Windows (services, pilotes, tâches, extensions)",
-	"rammap":   "RAMMap : utilisation détaillée de la mémoire vive",
-	"diskmon":  "DiskMon : activité du disque en temps réel",
-	"ZoomIt":   "ZoomIt : zoom et annotation de l'écran pour expliquer au client",
+	"procexp":    "Process Explorer : processus, DLL et handles en détail, vérification VirusTotal",
+	"procmon":    "Process Monitor : toute l'activité fichiers, registre et processus en temps réel",
+	"tcpview":    "TCPView : connexions réseau en temps réel par programme",
+	"autoruns":   "Autoruns : tout ce qui démarre avec Windows (services, pilotes, tâches, extensions)",
+	"rammap":     "RAMMap : utilisation détaillée de la mémoire vive",
+	"diskmon":    "DiskMon : activité du disque en temps réel",
+	"ZoomIt":     "ZoomIt : zoom et annotation de l'écran pour expliquer au client",
+	"vmmap":      "VMMap : mémoire d'un processus en détail (fuites mémoire)",
+	"DiskView":   "DiskView : carte graphique de l'occupation du disque",
+	"disk2vhd":   "Disk2vhd : image VHDX d'un disque avant une intervention risquée",
+	"AccessEnum": "AccessEnum : qui a accès à quels dossiers et clés de registre",
+	"ShareEnum":  "ShareEnum : partages réseau et leurs permissions",
+	"Winobj":     "WinObj : objets internes de Windows (usage avancé)",
+	"LoadOrd":    "LoadOrder : ordre de chargement des pilotes et services",
+	"Desktops":   "Desktops : jusqu'à quatre bureaux virtuels",
+	"Bginfo":     "BgInfo : informations du PC affichées sur le fond d'écran",
+}
+
+// Essential indique si un outil graphique fait partie des outils essentiels
+// (les autres demandent la suite complète).
+func Essential(name string) bool {
+	switch name {
+	case "procexp", "procmon", "tcpview", "autoruns", "rammap", "diskmon", "ZoomIt":
+		return true
+	}
+	return false
 }
 
 var reVerified = regexp.MustCompile(`(?i)\((not )?verified\)\s*`)
@@ -364,3 +395,271 @@ func stripVerified(s string) string {
 }
 
 var reARM = regexp.MustCompile(`(?i)(64a|a64)\.(exe|dll|sys)$`)
+
+// ------------------------------------------------------------------ VirusTotal
+
+// VT : résultat VirusTotal d'un fichier (empreinte seulement, rien n'est envoyé).
+type VT struct {
+	Positives int    `json:"positives"`
+	Total     int    `json:"total"`
+	Status    string `json:"status"` // « 3|72 », « Unknown », « Submitted »…
+	Link      string `json:"link,omitempty"`
+}
+
+var reVT = regexp.MustCompile(`^(\d+)\s*\|\s*(\d+)$`)
+
+// ParseVT décode une colonne « VT detection » (« 0|72 », « Unknown »…).
+func ParseVT(detection, link string) *VT {
+	detection = strings.TrimSpace(detection)
+	if detection == "" {
+		return nil
+	}
+	v := &VT{Status: detection, Link: strings.TrimSpace(link)}
+	if m := reVT.FindStringSubmatch(detection); m != nil {
+		v.Positives, _ = strconv.Atoi(m[1])
+		v.Total, _ = strconv.Atoi(m[2])
+	}
+	return v
+}
+
+// SigFile : fichier analysé par sigcheck (mode complet, avec VirusTotal).
+type SigFile struct {
+	Path      string `json:"path"`
+	Verified  string `json:"verified"`
+	Publisher string `json:"publisher"`
+	Company   string `json:"company"`
+	Version   string `json:"version"`
+	VT        *VT    `json:"vt,omitempty"`
+}
+
+// ParseSigcheckVT décode « sigcheck -c -v -vt ».
+func ParseSigcheckVT(out string) ([]SigFile, error) {
+	out = fromHeader(out, "Path")
+	r := csv.NewReader(strings.NewReader(out))
+	r.LazyQuotes = true
+	r.FieldsPerRecord = -1
+	rows, err := r.ReadAll()
+	if err != nil {
+		return nil, fmt.Errorf("sortie de Sigcheck illisible : %w", err)
+	}
+	list := []SigFile{}
+	if len(rows) == 0 {
+		return list, nil
+	}
+	col := map[string]int{}
+	for i, h := range rows[0] {
+		col[strings.TrimSpace(h)] = i
+	}
+	get := func(row []string, name string) string {
+		if i, ok := col[name]; ok && i < len(row) {
+			return strings.TrimSpace(row[i])
+		}
+		return ""
+	}
+	for _, row := range rows[1:] {
+		p := get(row, "Path")
+		if !strings.Contains(p, `:\`) && !strings.HasPrefix(p, `\\`) {
+			continue
+		}
+		link := get(row, "VT link")
+		if link == "" {
+			link = get(row, "VT Link")
+		}
+		list = append(list, SigFile{Path: p, Verified: get(row, "Verified"), Publisher: get(row, "Publisher"), Company: get(row, "Company"),
+			Version: get(row, "File version"), VT: ParseVT(get(row, "VT detection"), link)})
+	}
+	return list, nil
+}
+
+// ------------------------------------------------------------------ Tcpvcon
+
+// Conn : connexion réseau (tcpvcon -a -c -n).
+type Conn struct {
+	Proto   string `json:"proto"`
+	Process string `json:"process"`
+	PID     int    `json:"pid"`
+	State   string `json:"state"`
+	Local   string `json:"local"`
+	Remote  string `json:"remote"`
+}
+
+// ParseTcpvcon décode la sortie CSV de tcpvcon.
+func ParseTcpvcon(out string) []Conn {
+	r := csv.NewReader(strings.NewReader(out))
+	r.LazyQuotes = true
+	r.FieldsPerRecord = -1
+	rows, _ := r.ReadAll()
+	list := []Conn{}
+	for _, f := range rows {
+		if len(f) < 5 {
+			continue
+		}
+		proto := strings.ToUpper(strings.TrimSpace(f[0]))
+		if !strings.HasPrefix(proto, "TCP") && !strings.HasPrefix(proto, "UDP") {
+			continue
+		}
+		pid, err := strconv.Atoi(strings.TrimSpace(f[2]))
+		if err != nil {
+			continue
+		}
+		c := Conn{Proto: proto, Process: strings.TrimSpace(f[1]), PID: pid, State: strings.TrimSpace(f[3]), Local: strings.TrimSpace(f[4])}
+		if len(f) > 5 {
+			c.Remote = strings.TrimSpace(f[5])
+		}
+		list = append(list, c)
+	}
+	return list
+}
+
+// ------------------------------------------------------------------ ListDLLs
+
+// DLL : DLL non signée chargée dans un processus (listdlls -u).
+type DLL struct {
+	Process string `json:"process"`
+	PID     int    `json:"pid"`
+	Path    string `json:"path"`
+}
+
+var (
+	reDLLProc = regexp.MustCompile(`^(\S.*?)\s+pid:\s*(\d+)\s*$`)
+	reDLLLine = regexp.MustCompile(`^0x[0-9A-Fa-f]+\s+0x[0-9A-Fa-f]+\s+(.+)$`)
+)
+
+// ParseListDlls décode la sortie texte de listdlls.
+func ParseListDlls(out string) []DLL {
+	list := []DLL{}
+	proc, pid := "", 0
+	for _, line := range strings.Split(out, "\n") {
+		line = strings.TrimRight(line, "\r ")
+		if m := reDLLProc.FindStringSubmatch(line); m != nil {
+			proc = m[1]
+			pid, _ = strconv.Atoi(m[2])
+			continue
+		}
+		if m := reDLLLine.FindStringSubmatch(strings.TrimSpace(line)); m != nil && proc != "" {
+			list = append(list, DLL{Process: proc, PID: pid, Path: strings.TrimSpace(m[1])})
+		}
+	}
+	return list
+}
+
+// ------------------------------------------------------------------ Coreinfo
+
+// CPUFeature : fonction du processeur (coreinfo).
+type CPUFeature struct {
+	Name        string `json:"name"`
+	Present     bool   `json:"present"`
+	Description string `json:"description"`
+}
+
+var reCore = regexp.MustCompile(`^([A-Za-z0-9_.\-]+)\s+([*-])\s+(.+)$`)
+
+// ParseCoreinfo décode « coreinfo -v » (ou -f) : lignes « NOM  *|-  texte ».
+func ParseCoreinfo(out string) (cpu string, feats []CPUFeature) {
+	feats = []CPUFeature{}
+	for _, line := range strings.Split(out, "\n") {
+		line = strings.TrimRight(line, "\r ")
+		if m := reCore.FindStringSubmatch(line); m != nil {
+			feats = append(feats, CPUFeature{Name: m[1], Present: m[2] == "*", Description: strings.TrimSpace(m[3])})
+			continue
+		}
+		if cpu == "" && (strings.Contains(line, "Intel(R)") || strings.Contains(line, "AMD ") || strings.Contains(line, "CPU @")) {
+			cpu = strings.TrimSpace(line)
+		}
+	}
+	return cpu, feats
+}
+
+// ------------------------------------------------------------------ Streams
+
+// Stream : flux de données alternatif (ADS) attaché à un fichier.
+type Stream struct {
+	File   string `json:"file"`
+	Stream string `json:"stream"`
+	Size   int64  `json:"size"`
+}
+
+var reStream = regexp.MustCompile(`^\s+:([^:]+):\$DATA\s+(\d+)`)
+
+// ParseStreams décode la sortie de streams.
+func ParseStreams(out string) []Stream {
+	list := []Stream{}
+	file := ""
+	for _, line := range strings.Split(out, "\n") {
+		line = strings.TrimRight(line, "\r")
+		if m := reStream.FindStringSubmatch(line); m != nil && file != "" {
+			n, _ := strconv.ParseInt(m[2], 10, 64)
+			list = append(list, Stream{File: file, Stream: m[1], Size: n})
+			continue
+		}
+		t := strings.TrimSpace(line)
+		if strings.HasSuffix(t, ":") && (strings.Contains(t, `:\`) || strings.HasPrefix(t, `\\`)) && line == strings.TrimLeft(line, " \t") {
+			file = strings.TrimSuffix(t, ":")
+		}
+	}
+	return list
+}
+
+// ------------------------------------------------------------------ PendMoves
+
+// PendingMove : opération de fichier programmée au prochain redémarrage.
+type PendingMove struct {
+	Source string `json:"source"`
+	Target string `json:"target"` // « DELETE » = suppression
+}
+
+// ParsePendMoves décode la sortie de pendmoves.
+func ParsePendMoves(out string) []PendingMove {
+	list := []PendingMove{}
+	var cur *PendingMove
+	for _, line := range strings.Split(out, "\n") {
+		t := strings.TrimSpace(strings.TrimRight(line, "\r"))
+		switch {
+		case strings.HasPrefix(t, "Source:"):
+			list = append(list, PendingMove{Source: strings.TrimSpace(strings.TrimPrefix(t, "Source:"))})
+			cur = &list[len(list)-1]
+		case strings.HasPrefix(t, "Target:") && cur != nil:
+			cur.Target = strings.TrimSpace(strings.TrimPrefix(t, "Target:"))
+			cur = nil
+		}
+	}
+	return list
+}
+
+// ------------------------------------------------------------------ PsPing
+
+// PingStats : statistiques de psping (connexion TCP).
+type PingStats struct {
+	Sent     int     `json:"sent"`
+	Received int     `json:"received"`
+	LossPct  float64 `json:"loss_pct"`
+	MinMs    float64 `json:"min_ms"`
+	MaxMs    float64 `json:"max_ms"`
+	AvgMs    float64 `json:"avg_ms"`
+}
+
+var (
+	rePsCount = regexp.MustCompile(`Sent = (\d+), Received = (\d+), Lost = \d+ \(([\d.,]+)% loss\)`)
+	rePsTime  = regexp.MustCompile(`Minimum = ([\d.,]+)ms, Maximum = ([\d.,]+)ms, Average = ([\d.,]+)ms`)
+)
+
+func atof(s string) float64 {
+	f, _ := strconv.ParseFloat(strings.Replace(s, ",", ".", 1), 64)
+	return f
+}
+
+// ParsePsping décode le résumé de psping. ok=false si aucun résumé.
+func ParsePsping(out string) (PingStats, bool) {
+	var s PingStats
+	m := rePsCount.FindStringSubmatch(out)
+	if m == nil {
+		return s, false
+	}
+	s.Sent, _ = strconv.Atoi(m[1])
+	s.Received, _ = strconv.Atoi(m[2])
+	s.LossPct = atof(m[3])
+	if t := rePsTime.FindStringSubmatch(out); t != nil {
+		s.MinMs, s.MaxMs, s.AvgMs = atof(t[1]), atof(t[2]), atof(t[3])
+	}
+	return s, true
+}

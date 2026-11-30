@@ -9,6 +9,7 @@ description: Mises à jour Windows qui échouent, restent bloquées à un pource
 2. get_updates_security : service Windows Update, redémarrage en attente, date de la dernière mise à jour.
 3. get_disk_info : espace libre sur C: (au moins 20 Go pour une mise à jour de version).
 4. get_pending_updates : ce qui reste à installer.
+5. get_pending_file_moves (PendMoves) si un redémarrage reste « en attente » même après redémarrage : fichiers que Windows doit remplacer.
 
 ## 2. Interprétation
 - Redémarrage en attente : redémarrer AVANT toute autre action.

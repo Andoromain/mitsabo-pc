@@ -10,7 +10,8 @@ description: Internet lent, coupures, Wi-Fi qui décroche, pages qui ne chargent
 3. ping_test (vers la box, 30 pings) : pertes et gigue sur le réseau local.
 4. get_network_diagnostics : DNS comparés, ports, traceroute.
 5. speed_test profil « leger » (demander d'abord : consomme jusqu'à 70 Mo de forfait).
-6. get_network_connections : programme qui sature la connexion (mises à jour, cloud, torrent).
+6. get_tcp_connections (Tcpvcon, si Sysinternals est sur la clé) ou get_network_connections : programme qui sature la connexion (mises à jour, cloud, torrent).
+7. tcp_ping (PsPing) vers 1.1.1.1:443 ou un site précis quand le ping classique est bloqué (réseaux d'entreprise, certains opérateurs) : latence réelle d'une connexion web.
 
 ## 2. Interprétation
 - Pertes vers la box > 2 % ou gigue élevée : problème LOCAL (Wi-Fi, câble, box), pas l'opérateur.

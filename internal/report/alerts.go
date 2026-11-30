@@ -421,6 +421,18 @@ func Analyze(latest map[string]string) ([]Alert, Metrics) {
 		}
 	}
 
+	if v := decodeMap(latest["virustotal_check"]); v != nil {
+		if n, ok := num(v["detected_count"]); ok && n > 0 {
+			add(Crit, "Sécurité", fmt.Sprintf("VirusTotal : %.0f fichier(s) détecté(s) par des antivirus dans %v.", n, v["path"]), "Isoler ou supprimer après vérification, puis analyse Defender complète.")
+		}
+	}
+
+	if d := decodeMap(latest["get_unsigned_dlls"]); d != nil {
+		if n, ok := num(d["risky_count"]); ok && n > 0 {
+			add(Warn, "Sécurité", fmt.Sprintf("ListDLLs : %.0f DLL non signée(s) chargée(s) depuis AppData ou Temp.", n), "Vérifier avec VirusTotal (page Sysinternals).")
+		}
+	}
+
 	if s := decodeMap(latest["get_unsigned_files"]); s != nil {
 		if n, ok := num(s["unsigned_count"]); ok && n > 0 {
 			add(Warn, "Sécurité", fmt.Sprintf("Sigcheck : %.0f fichier(s) non signé(s) dans %v.", n, s["path"]), "Un pilote non signé est anormal : vérifier son origine.")

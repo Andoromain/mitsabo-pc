@@ -13,16 +13,17 @@ import (
 
 // Deep : résultat de « !analyze -v » du débogueur Microsoft (cdb.exe).
 type Deep struct {
-	Module   string   `json:"module,omitempty"`  // MODULE_NAME
-	Image    string   `json:"image,omitempty"`   // IMAGE_NAME
-	Version  string   `json:"version,omitempty"` // IMAGE_VERSION
-	Process  string   `json:"process,omitempty"` // PROCESS_NAME
-	Symbol   string   `json:"symbol,omitempty"`  // SYMBOL_NAME
-	Bucket   string   `json:"bucket,omitempty"`  // FAILURE_BUCKET_ID
-	Code     string   `json:"code,omitempty"`    // BUGCHECK_CODE
-	Stack    []string `json:"stack,omitempty"`   // premières lignes de STACK_TEXT
-	Error    string   `json:"error,omitempty"`
-	Duration float64  `json:"duration_s"`
+	Module    string   `json:"module,omitempty"`    // MODULE_NAME
+	Image     string   `json:"image,omitempty"`     // IMAGE_NAME
+	Version   string   `json:"version,omitempty"`   // IMAGE_VERSION
+	Process   string   `json:"process,omitempty"`   // PROCESS_NAME
+	Symbol    string   `json:"symbol,omitempty"`    // SYMBOL_NAME
+	Bucket    string   `json:"bucket,omitempty"`    // FAILURE_BUCKET_ID
+	Code      string   `json:"code,omitempty"`      // BUGCHECK_CODE
+	Exception string   `json:"exception,omitempty"` // EXCEPTION_CODE_STR (vidage d'application)
+	Stack     []string `json:"stack,omitempty"`     // premières lignes de STACK_TEXT
+	Error     string   `json:"error,omitempty"`
+	Duration  float64  `json:"duration_s"`
 }
 
 // FindCDB cherche cdb.exe : sur la clé (tools\debuggers), puis dans les
@@ -105,6 +106,8 @@ func ParseAnalyze(out string) Deep {
 			d.Image = v
 		case "IMAGE_VERSION":
 			d.Version = v
+		case "EXCEPTION_CODE_STR":
+			d.Exception = v
 		case "PROCESS_NAME":
 			d.Process = v
 		case "SYMBOL_NAME":
