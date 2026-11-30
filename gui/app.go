@@ -455,6 +455,10 @@ func (a *App) AgentSend(text string) error {
 	return nil
 }
 
+// AgentBusy indique si l'agent est en train de répondre (l'interface s'en
+// sert pour resynchroniser son indicateur en revenant sur la page).
+func (a *App) AgentBusy() bool { return a.agBusy.Load() }
+
 // AgentStop interrompt l'étape en cours (les confirmations en attente sont refusées).
 func (a *App) AgentStop() {
 	a.mu.Lock()

@@ -106,16 +106,16 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref } from 'vue'
-import { api, on } from '../api'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { api } from '../api'
+import { chat, push as chatPush, bindChat, syncBusy } from '../chat'
 import { store, fmt, notify, refreshInfo } from '../store'
 import CardTitle from '../components/CardTitle.vue'
 import EmptyState from '../components/EmptyState.vue'
 
-// La conversation est conservée entre les changements d'onglet.
-const chat = (window.__mitsaboChat ||= { messages: [], busy: false, bound: false })
-const messages = ref(chat.messages)
-const busy = ref(chat.busy)
+// La conversation (module chat.js) est conservée entre les changements de page.
+const messages = computed(() => chat.messages)
+const busy = computed(() => chat.busy)
 const input = ref('')
 const password = ref('')
 const reporting = ref(false)
@@ -125,29 +125,21 @@ const unlocked = computed(() => store.info.unlocked)
 const waitingConfirm = computed(() => messages.value.some((m) => m.role === 'confirm' && m.answered === undefined))
 const actionsDone = computed(() => messages.value.filter((m) => m.role === 'tool' && m.action && m.status !== 'running'))
 const suggestions = ['Le PC est très lent', 'Le disque C: est plein', 'Le démarrage prend plusieurs minutes', 'Internet coupe souvent']
-const guards = ['53 outils intégrés, aucun accès libre au système', 'Chaque action est validée par vous', 'Point de restauration avant la première action', 'Processus et services système protégés', 'Tout est journalisé sur la clé']
+const guards = ['74 outils intégrés, aucun accès libre au système', 'Chaque action est validée par vous', 'Point de restauration avant la première action', 'Processus et services système protégés', 'Tout est journalisé sur la clé']
 
+const scrollDown = () => nextTick(() => scroller.value && (scroller.value.scrollTop = scroller.value.scrollHeight))
 const push = (m) => {
-  messages.value.push(m)
-  nextTick(() => scroller.value && (scroller.value.scrollTop = scroller.value.scrollHeight))
+  chatPush(m)
+  scrollDown()
 }
-const setBusy = (v) => (busy.value = chat.busy = v)
+const setBusy = (v) => (chat.busy = v)
 
 onMounted(() => {
-  if (chat.bound) return
-  chat.bound = true
-  on('agent:text', (t) => push({ role: 'assistant', text: t }))
-  on('agent:info', (t) => push({ role: 'info', text: t }))
-  on('agent:tool-start', (t) => push({ role: 'tool', tool: t.tool, label: t.label, action: t.action, status: 'running' }))
-  on('agent:tool-end', (r) => {
-    const m = [...messages.value].reverse().find((x) => x.role === 'tool' && x.tool === r.tool && x.status === 'running')
-    if (m) Object.assign(m, { status: r.status, duration: r.duration })
-    if (r.status === 'ok' && r.tool.startsWith('get_')) store.results[r.tool] = r.data
-  })
-  on('agent:confirm', (c) => push({ role: 'confirm', ...c }))
-  on('agent:error', (e) => push({ role: 'error', text: e }))
-  on('agent:done', () => setBusy(false))
+  bindChat()
+  syncBusy()
+  scrollDown()
 })
+watch(() => chat.messages.length, scrollDown)
 
 async function send(text) {
   const t = (text ?? input.value).trim()

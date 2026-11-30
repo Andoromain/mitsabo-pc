@@ -141,6 +141,9 @@ export const backend = {
     return Object.entries(desc).map(([name, description]) => ({ name, description, available: ess.includes(name), essential: ess.includes(name) }))
   },
   async LaunchSysinternals() {},
+  async AgentBusy() {
+    return false
+  },
   async SaveReport() {
     await sleep(400)
     return 'E:\\mitsabo-pc\\rapports\\' + data.snapshot.machine + '\\2026-11-29_15-31-23.html'
