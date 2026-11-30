@@ -93,7 +93,12 @@ jobs:
             @{ t = 'ping_test'; a = @('target=1.1.1.1', 'count=15') },
             @{ t = 'get_network_diagnostics'; a = @() },
             @{ t = 'get_network_connections'; a = @() },
-            @{ t = 'get_wifi'; a = @('scan=false') }
+            @{ t = 'get_wifi'; a = @('scan=false') },
+            @{ t = 'sysinternals_install'; a = @(); yes = $true },
+            @{ t = 'get_autoruns'; a = @() },
+            @{ t = 'get_unsigned_files'; a = @() },
+            @{ t = 'find_file_locks'; a = @('name=C:\Windows\System32\config') },
+            @{ t = 'get_printers'; a = @() }
           )
           foreach ($r in $runs) {
             $sw = [Diagnostics.Stopwatch]::StartNew()

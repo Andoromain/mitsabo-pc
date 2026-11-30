@@ -19,6 +19,7 @@ import (
 	"github.com/Andoromain/mitsabo-pc/internal/live"
 	"github.com/Andoromain/mitsabo-pc/internal/report"
 	"github.com/Andoromain/mitsabo-pc/internal/session"
+	"github.com/Andoromain/mitsabo-pc/internal/sysinternals"
 	"github.com/Andoromain/mitsabo-pc/internal/tools"
 
 	wr "github.com/wailsapp/wails/v2/pkg/runtime"
@@ -498,4 +499,25 @@ func hasArg(a string) bool {
 		}
 	}
 	return false
+}
+
+// SysTools liste les outils Sysinternals graphiques que l'interface peut ouvrir.
+func (a *App) SysTools() []map[string]any {
+	var out []map[string]any
+	for name, desc := range sysinternals.GUITools {
+		out = append(out, map[string]any{"name": name, "description": desc, "available": sysinternals.Exe(a.baseDir, name) != ""})
+	}
+	return out
+}
+
+// LaunchSysinternals ouvre un outil graphique Sysinternals (liste blanche).
+func (a *App) LaunchSysinternals(name string) error {
+	if _, ok := sysinternals.GUITools[name]; !ok {
+		return errors.New("outil non autorisé")
+	}
+	exe := sysinternals.Exe(a.baseDir, name)
+	if exe == "" {
+		return errors.New("outil absent : installer d'abord la suite Sysinternals")
+	}
+	return exec.Command(exe, "-accepteula").Start()
 }

@@ -391,6 +391,42 @@ func Analyze(latest map[string]string) ([]Alert, Metrics) {
 		}
 	}
 
+	if u := decodeMap(latest["get_update_history"]); u != nil {
+		if rep := list(u["repeated_failures"]); len(rep) > 0 {
+			t, _ := rep[0]["title"].(string)
+			add(Warn, "Mises à jour", fmt.Sprintf("%d mise(s) à jour échoue(nt) à répétition, dont « %s ».", len(rep), t), "Réparer Windows Update (page Maintenance), puis DISM et SFC.")
+		} else if n, ok := num(u["failed_count"]); ok && n >= 3 {
+			add(Info, "Mises à jour", fmt.Sprintf("%.0f échecs d'installation récents.", n), "Voir l'historique Windows Update.")
+		}
+	}
+
+	if b := decodeMap(latest["get_bitlocker_status"]); b != nil {
+		if enc, _ := b["any_encrypted"].(bool); enc {
+			add(Info, "BitLocker", "Le disque est chiffré par BitLocker.", "Avant toute intervention sur le BIOS, la carte mère ou le disque : vérifier que le client a sa clé de récupération.")
+		}
+	}
+
+	if p := decodeMap(latest["get_printers"]); p != nil {
+		for _, pr := range list(p["printers"]) {
+			if n, ok := num(pr["jobs_error"]); ok && n > 0 {
+				name, _ := pr["name"].(string)
+				add(Warn, "Impression", fmt.Sprintf("Travaux bloqués sur « %s ».", name), "Débloquer la file d'impression (page Maintenance).")
+			}
+		}
+	}
+
+	if a := decodeMap(latest["get_autoruns"]); a != nil {
+		if n, ok := num(a["suspicious_count"]); ok && n > 0 {
+			add(Warn, "Sécurité", fmt.Sprintf("Autoruns : %.0f élément(s) de démarrage à vérifier (non signés, orphelins ou dans un dossier temporaire).", n), "Voir la page Sysinternals.")
+		}
+	}
+
+	if s := decodeMap(latest["get_unsigned_files"]); s != nil {
+		if n, ok := num(s["unsigned_count"]); ok && n > 0 {
+			add(Warn, "Sécurité", fmt.Sprintf("Sigcheck : %.0f fichier(s) non signé(s) dans %v.", n, s["path"]), "Un pilote non signé est anormal : vérifier son origine.")
+		}
+	}
+
 	if b := decodeMap(latest["get_battery"]); b != nil {
 		if h, ok := num(b["health_pct"]); ok && h > 0 && h < 60 {
 			lvl := Warn
