@@ -60,12 +60,20 @@ if ($bad) {
 }
 if ($P.download_only) { $out.status = 'téléchargé'; $out.version = $before; return $out }
 
+# Start-Process -Wait attendrait aussi les processus laissés en arrière-plan
+# par l'installeur (mise à jour automatique, navigateur lancé) : on attend
+# seulement le processus d'installation, avec une limite de 15 minutes.
 try {
     if ($a.kind -eq 'msi') {
         $log = Join-Path $env:TEMP "mitsabo_$($a.id).log"
-        $p = Start-Process msiexec.exe -ArgumentList @('/i', "`"$file`"", '/qn', '/norestart', '/l*v', "`"$log`"") -Wait -PassThru
+        $p = Start-Process msiexec.exe -ArgumentList @('/i', "`"$file`"", '/qn', '/norestart', '/l*v', "`"$log`"") -PassThru
     } else {
-        $p = Start-Process $file -ArgumentList $a.args -Wait -PassThru
+        $p = Start-Process $file -ArgumentList $a.args -PassThru
+    }
+    $h = $p.Handle  # garde le handle : nécessaire pour lire ExitCode ensuite
+    if (-not $p.WaitForExit(15 * 60 * 1000)) {
+        $out.status = 'échec'; $out.error = "L'installeur ne s'est pas terminé en 15 minutes (fenêtre ou question en attente ?)."
+        return $out
     }
     $out.exit_code = $p.ExitCode
 } catch {
