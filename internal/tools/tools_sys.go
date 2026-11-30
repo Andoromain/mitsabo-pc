@@ -28,13 +28,15 @@ func init() {
 			return jsonOf(sysinternals.GetStatus(usbBase())), nil
 		}})
 	register(&Tool{Name: "sysinternals_install", Label: "Installer Sysinternals sur la clé", Kind: Action, Timeout: 15 * time.Minute, NoRestore: true,
-		Description: "Télécharge la suite Microsoft Sysinternals depuis le site officiel (download.sysinternals.com, environ 50 Mo) et l'installe sur la clé dans tools\\sysinternals. Ne modifie pas le PC. Sert aussi à la mettre à jour.",
+		Description: "Télécharge les outils Microsoft Sysinternals depuis le site officiel (download.sysinternals.com) et les installe sur la clé dans tools\\sysinternals. Par défaut les outils essentiels (Autoruns, Sigcheck, Handle, Process Explorer, Process Monitor, TCPView, RAMMap, DiskMon, ZoomIt) ; complete=true pour toute la suite (environ 360 Mo). Ne modifie pas le PC. Sert aussi à les mettre à jour.",
+		Schema:      obj(map[string]any{"complete": map[string]any{"type": "boolean", "description": "Suite complète (≈ 360 Mo) au lieu des outils essentiels"}}),
 		native: func(ctx context.Context, in map[string]any) (string, error) {
-			st, err := sysinternals.Install(ctx, usbBase(), "")
+			full, _ := in["complete"].(bool)
+			st, failed, err := sysinternals.Install(ctx, usbBase(), "", full)
 			if err != nil {
-				return result(false, "", err), nil
+				return result(false, strings.Join(failed, "\n"), err), nil
 			}
-			return jsonOf(map[string]any{"ok": true, "status": st}), nil
+			return jsonOf(map[string]any{"ok": true, "status": st, "failed": failed}), nil
 		}})
 	register(&Tool{Name: "get_autoruns", Label: "Autoruns : tout ce qui démarre", Kind: Read, Timeout: 8 * time.Minute,
 		Description: "Analyse Sysinternals Autoruns (autorunsc) : tous les points de démarrage automatique (Run, services, pilotes, tâches planifiées, extensions de l'Explorateur, navigateurs, WMI…) avec vérification des signatures. Par défaut, les éléments Microsoft sont masqués. Signale les éléments non signés, orphelins ou lancés depuis un dossier temporaire. 1 à 5 minutes.",

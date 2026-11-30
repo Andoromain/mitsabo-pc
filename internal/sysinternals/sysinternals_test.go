@@ -72,12 +72,22 @@ func TestInstall(t *testing.T) {
 	x.Write([]byte("x"))
 	w.Close()
 	f.Close()
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { http.ServeFile(w, r, zp) }))
+	// Seule l'archive Autoruns existe : les autres échouent sans bloquer.
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/Autoruns.zip" {
+			http.NotFound(w, r)
+			return
+		}
+		http.ServeFile(w, r, zp)
+	}))
 	defer srv.Close()
 	base := t.TempDir()
-	st, err := Install(context.Background(), base, srv.URL)
+	st, failed, err := Install(context.Background(), base, srv.URL+"/", false)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if len(failed) != len(Essentials)-1 {
+		t.Fatalf("échecs : %v", failed)
 	}
 	if !st.Installed || st.Files != 3 || Exe(base, "procexp") == "" {
 		t.Fatalf("%+v", st)

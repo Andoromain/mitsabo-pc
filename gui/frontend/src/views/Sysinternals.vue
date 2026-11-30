@@ -1,12 +1,15 @@
 <template>
   <v-card class="mb-6">
     <CardTitle title="Suite Microsoft Sysinternals" :subtitle="statusText" icon="mdi-toolbox-outline" :color="status?.installed ? 'success' : 'warning'">
-      <v-btn :color="status?.installed ? undefined : 'primary'" :variant="status?.installed ? 'tonal' : 'flat'" prepend-icon="mdi-download" :loading="store.loading.sysinternals_install" @click="install">
-        {{ status?.installed ? 'Mettre à jour' : 'Installer sur la clé' }}
-      </v-btn>
+      <div class="d-flex align-center ga-4">
+        <v-switch v-model="full" label="Suite complète (≈ 360 Mo)" color="primary" density="compact" hide-details />
+        <v-btn :color="status?.installed ? undefined : 'primary'" :variant="status?.installed ? 'tonal' : 'flat'" prepend-icon="mdi-download" :loading="store.loading.sysinternals_install" @click="install">
+          {{ status?.installed ? 'Mettre à jour' : 'Installer sur la clé' }}
+        </v-btn>
+      </div>
     </CardTitle>
     <v-card-text class="text-body-2 text-medium-emphasis pt-0">
-      Téléchargée depuis le site officiel de Microsoft (download.sysinternals.com) dans le dossier tools\sysinternals de la clé, sans les versions ARM64. Rien n'est installé sur le PC.
+      Outils officiels Microsoft téléchargés depuis download.sysinternals.com dans le dossier tools\sysinternals de la clé : les 9 outils essentiels par défaut (quelques dizaines de Mo), ou toute la suite. Rien n'est installé sur le PC.
     </v-card-text>
   </v-card>
 
@@ -133,10 +136,11 @@ const statusText = computed(() => {
   return `${s.files} outils · ${s.size_mb} Mo${s.date ? ' · ' + fmtDate(s.date) : ''}`
 })
 
+const full = ref(false)
 async function install() {
-  const r = await runAction('sysinternals_install', {}, {
+  const r = await runAction('sysinternals_install', { complete: full.value }, {
     title: status.value?.installed ? 'Mettre à jour Sysinternals ?' : 'Installer Sysinternals sur la clé ?',
-    text: 'Téléchargement d’environ 50 Mo depuis download.sysinternals.com (Microsoft), puis extraction dans tools\\sysinternals sur la clé. Le PC n’est pas modifié.',
+    text: (full.value ? 'Suite complète : environ 360 Mo à télécharger' : 'Outils essentiels : Autoruns, Sigcheck, Handle, Process Explorer, Process Monitor, TCPView, RAMMap, DiskMon, ZoomIt') + ', depuis download.sysinternals.com (Microsoft), extraits dans tools\\sysinternals sur la clé. Le PC n’est pas modifié.',
     refreshAfter: ['get_sysinternals_status'],
   })
   if (r) await loadTools()

@@ -17,9 +17,6 @@ import (
 	"time"
 )
 
-// URL officielle de la suite complète.
-const SuiteURL = "https://download.sysinternals.com/files/SysinternalsSuite.zip"
-
 // Dir : dossier d'installation sur la clé.
 func Dir(base string) string { return filepath.Join(base, "tools", "sysinternals") }
 
@@ -69,46 +66,74 @@ func GetStatus(base string) Status {
 	return s
 }
 
-// Install télécharge la suite et l'extrait sur la clé. url vide : site officiel.
-func Install(ctx context.Context, base, url string) (Status, error) {
-	if url == "" {
-		url = SuiteURL
+// Essentials : archives individuelles des outils utilisés par Mitsabo
+// (quelques dizaines de Mo au lieu de plusieurs centaines pour la suite).
+var Essentials = []string{"Autoruns", "Sigcheck", "Handle", "ProcessExplorer", "ProcessMonitor", "TCPView", "RAMMap", "DiskMon", "ZoomIt"}
+
+// FilesURL : dossier officiel des archives Sysinternals.
+const FilesURL = "https://download.sysinternals.com/files/"
+
+// Install télécharge les outils et les extrait sur la clé. full : suite
+// complète (SysinternalsSuite.zip) ; sinon les outils essentiels. baseURL vide : site
+// officiel (paramètre utilisé par les tests).
+func Install(ctx context.Context, base, baseURL string, full bool) (Status, []string, error) {
+	if baseURL == "" {
+		baseURL = FilesURL
 	}
 	dir := Dir(base)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return Status{}, err
+		return Status{}, nil, err
 	}
-	tmp, err := os.CreateTemp(dir, "suite-*.zip")
+	names := Essentials
+	if full {
+		names = []string{"SysinternalsSuite"}
+	}
+	var total int64
+	var failed []string
+	for _, n := range names {
+		sz, err := fetch(ctx, baseURL+n+".zip", dir)
+		if err != nil {
+			failed = append(failed, n+" : "+err.Error())
+			continue
+		}
+		total += sz
+	}
+	if len(failed) == len(names) {
+		return Status{}, failed, fmt.Errorf("téléchargement impossible : %s", failed[0])
+	}
+	st := GetStatus(base)
+	st.DownloadMB = total >> 20
+	return st, failed, nil
+}
+
+// fetch télécharge une archive dans dir puis l'extrait.
+func fetch(ctx context.Context, url, dir string) (int64, error) {
+	tmp, err := os.CreateTemp(dir, "dl-*.zip")
 	if err != nil {
-		return Status{}, err
+		return 0, err
 	}
 	defer os.Remove(tmp.Name())
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	req.Header.Set("User-Agent", "MitsaboPC")
-	resp, err := (&http.Client{Timeout: 10 * time.Minute, Transport: &http.Transport{Proxy: http.ProxyFromEnvironment}}).Do(req)
+	resp, err := (&http.Client{Timeout: 15 * time.Minute, Transport: &http.Transport{Proxy: http.ProxyFromEnvironment}}).Do(req)
 	if err != nil {
 		tmp.Close()
-		return Status{}, fmt.Errorf("téléchargement impossible : %w", err)
+		return 0, err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != 200 {
 		tmp.Close()
-		return Status{}, fmt.Errorf("téléchargement refusé (HTTP %d)", resp.StatusCode)
+		return 0, fmt.Errorf("HTTP %d", resp.StatusCode)
 	}
 	n, err := io.Copy(tmp, resp.Body)
-	if err != nil {
-		tmp.Close()
-		return Status{}, fmt.Errorf("téléchargement interrompu : %w", err)
-	}
 	tmp.Close()
-	err = unzip(tmp.Name(), dir)
-	os.Remove(tmp.Name())
 	if err != nil {
-		return Status{}, err
+		return 0, fmt.Errorf("téléchargement interrompu : %w", err)
 	}
-	st := GetStatus(base)
-	st.DownloadMB = n >> 20
-	return st, nil
+	if err := unzip(tmp.Name(), dir); err != nil {
+		return 0, err
+	}
+	return n, nil
 }
 
 func unzip(src, dst string) error {
@@ -217,7 +242,7 @@ func ParseAutoruns(out string) ([]AutorunEntry, error) {
 		if e.Entry == "" {
 			continue
 		}
-		e.Verified = strings.HasPrefix(e.Signer, "(Verified)")
+		e.Verified = strings.HasPrefix(strings.ToLower(e.Signer), "(verified)")
 		e.Signer = stripVerified(e.Signer)
 		e.Company = stripVerified(e.Company)
 		if strings.Contains(strings.ToLower(e.ImagePath), "file not found") {
@@ -331,7 +356,7 @@ var GUITools = map[string]string{
 	"ZoomIt":   "ZoomIt : zoom et annotation de l'écran pour expliquer au client",
 }
 
-var reVerified = regexp.MustCompile(`(?i)^\((not )?verified\)\s*`)
+var reVerified = regexp.MustCompile(`(?i)\((not )?verified\)\s*`)
 
 // stripVerified retire le préfixe « (Verified) » / « (Not Verified) ».
 func stripVerified(s string) string {
