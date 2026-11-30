@@ -13,7 +13,7 @@ try {
 } catch {}
 $gpu = @()
 $smi = Get-Command nvidia-smi.exe -ErrorAction SilentlyContinue
-if (-not $smi) { $p = "$env:ProgramFiles\NVIDIA Corporation\NVSMI\nvidia-smi.exe"; if (Test-Path $p) { $smi = $p } }
+if (-not $smi) { $cur = "$env:ProgramFiles\NVIDIA Corporation\NVSMI\nvidia-smi.exe"; if (Test-Path $cur) { $smi = $cur } }
 if ($smi) {
     try {
         $gpu = @(& $smi --query-gpu=name,temperature.gpu,utilization.gpu,fan.speed --format=csv,noheader,nounits 2>$null | ForEach-Object {

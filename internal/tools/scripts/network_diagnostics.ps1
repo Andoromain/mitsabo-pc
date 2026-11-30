@@ -17,10 +17,10 @@ foreach ($s in @(@{ n = "DNS actuel ($current)"; ip = $null }, @{ n = 'Cloudflar
     $dns += [ordered]@{ server = $s.n; ok = $ok.Count; failed = $times.Count - $ok.Count; avg_ms = if ($ok.Count) { [math]::Round(($ok | Measure-Object -Average).Average, 0) } else { $null } }
 }
 $ports = @()
-foreach ($p in @(@{ h = 'www.microsoft.com'; port = 443; n = 'Web sécurisé (HTTPS)' }, @{ h = 'www.microsoft.com'; port = 80; n = 'Web (HTTP)' }, @{ h = 'outlook.office365.com'; port = 993; n = 'Messagerie (IMAP)' })) {
+foreach ($cur in @(@{ h = 'www.microsoft.com'; port = 443; n = 'Web sécurisé (HTTPS)' }, @{ h = 'www.microsoft.com'; port = 80; n = 'Web (HTTP)' }, @{ h = 'outlook.office365.com'; port = 993; n = 'Messagerie (IMAP)' })) {
     $ok = $false
-    try { $ok = [bool](Test-NetConnection -ComputerName $p.h -Port $p.port -InformationLevel Quiet -WarningAction SilentlyContinue) } catch {}
-    $ports += [ordered]@{ service = $p.n; host = $p.h; port = $p.port; ok = $ok }
+    try { $ok = [bool](Test-NetConnection -ComputerName $cur.h -Port $cur.port -InformationLevel Quiet -WarningAction SilentlyContinue) } catch {}
+    $ports += [ordered]@{ service = $cur.n; host = $cur.h; port = $cur.port; ok = $ok }
 }
 $gw = $null
 if ($cfg -and $cfg.IPv4DefaultGateway) {

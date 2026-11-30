@@ -7,15 +7,15 @@ Start-Sleep -Seconds 1
 $all = Get-CimInstance Win32_PerfFormattedData_PerfProc_Process |
     Where-Object { $_.Name -ne '_Total' -and $_.Name -ne 'Idle' }
 
-function Convert-Proc($p) {
+function Convert-Proc($cur) {
     $path = $null
-    try { $path = (Get-Process -Id $p.IDProcess -ErrorAction Stop).Path } catch {}
+    try { $path = (Get-Process -Id $cur.IDProcess -ErrorAction Stop).Path } catch {}
     [ordered]@{
-        name    = $p.Name
-        pid     = [int]$p.IDProcess
-        cpu_pct = [math]::Round($p.PercentProcessorTime / $n, 1)
-        ram_mb  = [math]::Round($p.WorkingSetPrivate / 1MB, 0)
-        io_kbps = [math]::Round($p.IODataBytesPersec / 1KB, 0)
+        name    = $cur.Name
+        pid     = [int]$cur.IDProcess
+        cpu_pct = [math]::Round($cur.PercentProcessorTime / $n, 1)
+        ram_mb  = [math]::Round($cur.WorkingSetPrivate / 1MB, 0)
+        io_kbps = [math]::Round($cur.IODataBytesPersec / 1KB, 0)
         path    = $path
     }
 }

@@ -6,12 +6,12 @@ $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 Stop-Service $svc -Force -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 3
 $renamed = @()
-foreach ($p in @("$env:SystemRoot\SoftwareDistribution", "$env:SystemRoot\System32\catroot2")) {
-    if (Test-Path $p) {
+foreach ($cur in @("$env:SystemRoot\SoftwareDistribution", "$env:SystemRoot\System32\catroot2")) {
+    if (Test-Path $cur) {
         try {
-            Rename-Item $p "$(Split-Path $p -Leaf).old-$stamp" -ErrorAction Stop
-            $renamed += "$p -> $(Split-Path $p -Leaf).old-$stamp"
-        } catch { $renamed += "$p : non renommé ($($_.Exception.Message))" }
+            Rename-Item $cur "$(Split-Path $cur -Leaf).old-$stamp" -ErrorAction Stop
+            $renamed += "$cur -> $(Split-Path $cur -Leaf).old-$stamp"
+        } catch { $renamed += "$cur : non renommé ($($_.Exception.Message))" }
     }
 }
 Start-Service $svc -ErrorAction SilentlyContinue

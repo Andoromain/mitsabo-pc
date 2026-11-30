@@ -114,6 +114,8 @@ jobs:
             @{ t = 'get_apps_status'; a = @() },
             @{ t = 'download_app_installers'; a = @('apps=chrome,firefox,opera,teams,citrix'); yes = $true },
             @{ t = 'install_apps'; a = @('apps=chrome,firefox,opera,teams,citrix'); yes = $true },
+            @{ t = 'install_apps'; a = @('apps=chrome,firefox', 'force=true'); yes = $true },
+            @{ t = 'kill_process'; a = @("pid=$($np.Id)", 'name=notepad'); yes = $true },
             @{ t = 'get_apps_status'; a = @() }
           )
           foreach ($r in $runs) {

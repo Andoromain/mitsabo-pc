@@ -6,8 +6,8 @@ $apps = @($P.apps | ForEach-Object {
         $a = $_
         $v = $null
         if ($a.appx) {
-            $p = $appx | Where-Object { $_.Name -eq $a.appx } | Sort-Object Version -Descending | Select-Object -First 1
-            if ($p) { $v = [string]$p.Version }
+            $proc = $appx | Where-Object { $_.Name -eq $a.appx } | Sort-Object Version -Descending | Select-Object -First 1
+            if ($proc) { $v = [string]$proc.Version }
         } else {
             $e = $reg | Where-Object { $_.DisplayName -match $a.detect } | Select-Object -First 1
             if ($e) { $v = if ($e.DisplayVersion) { [string]$e.DisplayVersion } else { 'installé' } }

@@ -1,7 +1,7 @@
 function Get-SizeMB([string[]]$paths, $filter = '*') {
     $sum = 0
-    foreach ($p in $paths) {
-        foreach ($r in @(Resolve-Path -Path $p -ErrorAction SilentlyContinue)) {
+    foreach ($cur in $paths) {
+        foreach ($r in @(Resolve-Path -Path $cur -ErrorAction SilentlyContinue)) {
             $sum += (Get-ChildItem -LiteralPath $r.Path -Recurse -Force -File -Filter $filter -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
         }
     }

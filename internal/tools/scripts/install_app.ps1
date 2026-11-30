@@ -9,8 +9,8 @@ $out = [ordered]@{ id = $a.id; name = $a.name; status = $null; version = $null; 
 
 function Get-AppVersion {
     if ($a.appx) {
-        $p = Get-AppxPackage -AllUsers -Name $a.appx -ErrorAction SilentlyContinue | Sort-Object Version -Descending | Select-Object -First 1
-        if ($p) { return [string]$p.Version }
+        $proc = Get-AppxPackage -AllUsers -Name $a.appx -ErrorAction SilentlyContinue | Sort-Object Version -Descending | Select-Object -First 1
+        if ($proc) { return [string]$proc.Version }
         $pp = Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq $a.appx } | Select-Object -First 1
         if ($pp) { return [string]$pp.Version }
         return $null
@@ -66,30 +66,30 @@ if ($P.download_only) { $out.status = 'téléchargé'; $out.version = $before; r
 try {
     if ($a.kind -eq 'msi') {
         $log = Join-Path $env:TEMP "mitsabo_$($a.id).log"
-        $p = Start-Process msiexec.exe -ArgumentList @('/i', "`"$file`"", '/qn', '/norestart', '/l*v', "`"$log`"") -PassThru
+        $proc = Start-Process msiexec.exe -ArgumentList @('/i', "`"$file`"", '/qn', '/norestart', '/l*v', "`"$log`"") -PassThru
     } else {
-        $p = Start-Process $file -ArgumentList $a.args -PassThru
+        $proc = Start-Process $file -ArgumentList $a.args -PassThru
     }
-    $h = $p.Handle  # garde le handle : nécessaire pour lire ExitCode ensuite
-    if (-not $p.WaitForExit(15 * 60 * 1000)) {
+    $h = $proc.Handle  # garde le handle : nécessaire pour lire ExitCode ensuite
+    if (-not $proc.WaitForExit(15 * 60 * 1000)) {
         $out.status = 'échec'; $out.error = "L'installeur ne s'est pas terminé en 15 minutes (fenêtre ou question en attente ?)."
         return $out
     }
-    $out.exit_code = $p.ExitCode
+    $out.exit_code = $proc.ExitCode
 } catch {
     $out.status = 'échec'; $out.error = $_.Exception.Message
     return $out
 }
-$out.reboot = ($p.ExitCode -eq 3010 -or $p.ExitCode -eq 1641)
+$out.reboot = ($proc.ExitCode -eq 3010 -or $proc.ExitCode -eq 1641)
 # Certains installeurs (Opera, Teams) terminent en arrière-plan : attente courte.
 $v = $null
 for ($i = 0; $i -lt 24 -and -not $v; $i++) { $v = Get-AppVersion; if (-not $v) { Start-Sleep -Seconds 5 } }
 $out.version = $v
-if ($v -and ($p.ExitCode -in 0, 3010, 1641)) {
+if ($v -and ($proc.ExitCode -in 0, 3010, 1641)) {
     $out.status = if ($before -and $before -ne $v) { "mis à jour ($before -> $v)" } else { 'installé' }
 } elseif ($v) {
-    $out.status = 'installé'; $out.error = "code de sortie $($p.ExitCode)"
+    $out.status = 'installé'; $out.error = "code de sortie $($proc.ExitCode)"
 } else {
-    $out.status = 'échec'; $out.error = "Installation non détectée (code de sortie $($p.ExitCode))."
+    $out.status = 'échec'; $out.error = "Installation non détectée (code de sortie $($proc.ExitCode))."
 }
 $out

@@ -14,20 +14,20 @@ $pd = @{}
 try { Get-PhysicalDisk -ErrorAction Stop | ForEach-Object { $pd[[int]$_.DeviceId] = $_ } } catch {}
 
 $disks = @(Get-CimInstance Win32_DiskDrive | Sort-Object Index | ForEach-Object {
-        $p = $pd[[int]$_.Index]
+        $proc = $pd[[int]$_.Index]
         $key = ([string]$_.PNPDeviceID + '_0').ToLower()
         $rel = $null
-        if ($p) { try { $rel = $p | Get-StorageReliabilityCounter -ErrorAction Stop } catch {} }
+        if ($proc) { try { $rel = $proc | Get-StorageReliabilityCounter -ErrorAction Stop } catch {} }
         [ordered]@{
             number         = [int]$_.Index
             model          = ([string]$_.Model).Trim()
             serial         = ([string]$_.SerialNumber).Trim()
             firmware       = ([string]$_.FirmwareRevision).Trim()
             interface      = [string]$_.InterfaceType
-            bus            = if ($p) { [string]$p.BusType } else { $null }
-            media          = if ($p) { [string]$p.MediaType } else { $null }
+            bus            = if ($proc) { [string]$proc.BusType } else { $null }
+            media          = if ($proc) { [string]$proc.MediaType } else { $null }
             size_gb        = [math]::Round($_.Size / 1GB, 0)
-            windows_health = if ($p) { [string]$p.HealthStatus } else { [string]$_.Status }
+            windows_health = if ($proc) { [string]$proc.HealthStatus } else { [string]$_.Status }
             ata_data       = $data[$key]
             ata_thresholds = $th[$key]
             rel_temperature = if ($rel) { $rel.Temperature } else { $null }
