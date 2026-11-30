@@ -66,6 +66,13 @@ func Analyze(ctx context.Context, cdb, dump, symCache string, timeout time.Durat
 		d.Error = "délai dépassé (symboles trop longs à télécharger ?)"
 	} else if err != nil && d.Module == "" && d.Image == "" {
 		d.Error = err.Error()
+		lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+		if len(lines) > 4 {
+			lines = lines[len(lines)-4:]
+		}
+		if t := strings.TrimSpace(strings.Join(lines, " | ")); t != "" {
+			d.Error += " : " + t
+		}
 	}
 	return d
 }

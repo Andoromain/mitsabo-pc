@@ -123,6 +123,7 @@ jobs:
               $b64 -split '(.{1,3000})' | Where-Object { $_ } | ForEach-Object { Write-Host "X64:$($r.t):$_" }
             }
           }
+          Stop-Process -Id $np.Id -ErrorAction SilentlyContinue
           exit 0
       - name: "Écran bleu : vidage noyau en direct et analyse"
         if: always()

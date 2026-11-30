@@ -195,6 +195,16 @@ func init() {
 			if len(list) > 200 {
 				list = list[:200]
 			}
+			vtErr := len(list) > 0
+			for _, f := range list {
+				if f.VT != nil && (f.VT.Total > 0 || strings.EqualFold(f.VT.Status, "Unknown")) {
+					vtErr = false
+					break
+				}
+			}
+			if vtErr {
+				return result(false, vtStatus(list[0].VT), errors.New("VirusTotal n'a pas répondu (limite de requêtes ou connexion) : réessayer dans quelques minutes")), nil
+			}
 			return jsonOf(map[string]any{"path": p, "checked": len(list), "detected_count": det, "low_count": low, "unknown_count": unknown, "files": list,
 				"note": "detected_count : 3 détections ou plus (suspect). low_count : 1 ou 2 détections, souvent des faux positifs (archives auto-extractibles, outils, logiciels peu connus). « Unknown » : fichier jamais vu par VirusTotal."}), nil
 		}})
@@ -427,7 +437,7 @@ func init() {
 			if st.Size() < 64<<10 {
 				return result(false, ps.Tail(out, 8), fmt.Errorf("vidage incomplet (%d octets)", st.Size())), nil
 			}
-			res := map[string]any{"ok": true, "dump": file, "size_mb": float64(st.Size()*10>>20) / 10}
+			res := map[string]any{"ok": true, "dump": file, "size_mb": float64(st.Size()*10>>20) / 10, "procdump": ps.Tail(out, 4)}
 			if cdb := crashdump.FindCDB(usbBase()); cdb != "" {
 				res["analysis"] = crashdump.Analyze(ctx, cdb, file, filepath.Join(usbBase(), "tools", "symbols"), 8*time.Minute)
 			} else {
@@ -444,4 +454,11 @@ func vtPos(v *sysinternals.VT) int {
 		return 0
 	}
 	return v.Positives
+}
+
+func vtStatus(v *sysinternals.VT) string {
+	if v == nil {
+		return ""
+	}
+	return v.Status
 }
