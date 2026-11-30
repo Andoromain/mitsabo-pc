@@ -405,7 +405,7 @@ func init() {
 		}})
 
 	register(&Tool{Name: "capture_process_dump", Label: "ProcDump : capturer un programme figé", Kind: Action, Timeout: 20 * time.Minute, NoRestore: true,
-		Description: "Sysinternals ProcDump : enregistre l'état d'un programme figé ou anormalement lent (vidage mémoire, sans l'arrêter) sur la clé, puis l'analyse avec le débogueur Microsoft s'il est présent (module en cause, exception). Le vidage peut contenir des données personnelles ouvertes dans le programme : il reste sur la clé.",
+		Description: "Sysinternals ProcDump : enregistre l'état complet d'un programme figé ou anormalement lent (vidage mémoire, sans l'arrêter ; taille ≈ mémoire utilisée par le programme) sur la clé, puis l'analyse avec le débogueur Microsoft s'il est présent (module en cause, exception). Le vidage peut contenir des données personnelles ouvertes dans le programme : il reste sur la clé.",
 		Schema:      obj(map[string]any{"pid": integer("PID du programme"), "name": str("Nom du processus (vérification)")}, "pid", "name"),
 		validate: func(in map[string]any) error {
 			pid, ok := getInt(in, "pid")
@@ -426,7 +426,9 @@ func init() {
 			dir := filepath.Join(usbReportDir(), "dumps")
 			_ = os.MkdirAll(dir, 0o755)
 			file := filepath.Join(dir, fmt.Sprintf("%s_%d_%s.dmp", name, pid, time.Now().Format("20060102-150405")))
-			out, err := sysRunB(ctx, "procdump", 10*time.Minute, false, "-mp", strconv.Itoa(pid), file)
+			// Vidage complet (-ma) : seul format fiable pour analyser un programme
+			// figé, en particulier .NET ; taille ≈ mémoire utilisée par le programme.
+			out, err := sysRunB(ctx, "procdump", 10*time.Minute, false, "-ma", strconv.Itoa(pid), file)
 			if r, ok := noSuite(out, err); ok {
 				return r, nil
 			}

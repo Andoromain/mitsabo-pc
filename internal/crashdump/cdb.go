@@ -57,7 +57,7 @@ func Analyze(ctx context.Context, cdb, dump, symCache string, timeout time.Durat
 	defer cancel()
 	_ = os.MkdirAll(symCache, 0o755)
 	sym := "srv*" + symCache + "*https://msdl.microsoft.com/download/symbols"
-	cmd := exec.CommandContext(ctx, cdb, "-z", dump, "-y", sym, "-c", ".symfix+ "+symCache+"; .reload; !analyze -v; q")
+	cmd := exec.CommandContext(ctx, cdb, "-z", dump, "-y", sym, "-c", ".reload; !analyze -v; q")
 	hide(cmd)
 	out, err := cmd.Output()
 	d := ParseAnalyze(string(out))

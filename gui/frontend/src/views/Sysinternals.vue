@@ -90,7 +90,7 @@
                 <v-btn variant="tonal" :loading="store.loading.virustotal_check" :disabled="!ready" @click="refresh('virustotal_check', vtPath ? { path: vtPath } : {})">Vérifier</v-btn>
               </div>
               <v-list v-if="vt?.files?.length" density="compact" class="bg-transparent list-scroll">
-                <v-list-item v-for="f in vt.files.slice(0, 40)" :key="f.path" :title="f.path" :subtitle="[f.publisher, f.version].filter((x) => x && x !== 'n/a').join(' · ') || f.verified">
+                <v-list-item v-for="f in vt.files.slice(0, 40)" :key="f.path" :title="f.path" :subtitle="[f.publisher, f.version].filter((x) => x && x !== 'n/a').join(' · ') || (f.verified === 'Unsigned' ? 'Non signé' : f.verified)">
                   <template #append><VTChip :vt="f.vt" /></template>
                 </v-list-item>
               </v-list>
@@ -273,8 +273,9 @@ const VTChip = (props) => {
   const v = props.vt
   if (!v) return null
   const color = v.positives >= 3 ? 'error' : v.positives > 0 ? 'warning' : v.total ? 'success' : undefined
-  const text = v.total ? `${v.positives}/${v.total}` : v.status === 'Unknown' ? 'Inconnu' : v.status
-  return h(VChip, { size: 'small', variant: 'tonal', color, prependIcon: 'mdi-virus-outline' }, () => text)
+  // Fichier jamais vu par VirusTotal, ou erreur de la requête (texte de Windows).
+  const text = v.total ? `${v.positives}/${v.total}` : /^unknown$/i.test(v.status) ? 'Inconnu' : 'Non vérifié'
+  return h(VChip, { size: 'small', variant: 'tonal', color, prependIcon: 'mdi-virus-outline', title: v.status }, () => text)
 }
 VTChip.props = ['vt']
 
