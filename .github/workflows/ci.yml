@@ -83,7 +83,7 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Continue'
-          $np = Start-Process notepad.exe -PassThru
+          $np = Start-Process powershell.exe -ArgumentList '-NoProfile', '-Command', 'Start-Sleep 900' -PassThru -WindowStyle Hidden
           Start-Sleep -Seconds 2
           $runs = @(
             @{ t = 'get_folder_sizes'; a = @('path=C:\Windows') },
@@ -109,7 +109,7 @@ jobs:
             @{ t = 'find_alternate_streams'; a = @('path=C:\Users\Public') },
             @{ t = 'get_pending_file_moves'; a = @() },
             @{ t = 'tcp_ping'; a = @('target=1.1.1.1:443') },
-            @{ t = 'capture_process_dump'; a = @("pid=$($np.Id)", 'name=notepad'); yes = $true }
+            @{ t = 'capture_process_dump'; a = @("pid=$($np.Id)", 'name=powershell'); yes = $true }
           )
           foreach ($r in $runs) {
             $sw = [Diagnostics.Stopwatch]::StartNew()

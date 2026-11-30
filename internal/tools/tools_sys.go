@@ -181,11 +181,13 @@ func init() {
 				return result(false, ps.Tail(out, 5), perr), nil
 			}
 			sort.SliceStable(list, func(i, j int) bool { return vtPos(list[i].VT) > vtPos(list[j].VT) })
-			det, unknown := 0, 0
+			det, low, unknown := 0, 0, 0
 			for _, f := range list {
 				switch {
-				case vtPos(f.VT) > 0:
+				case vtPos(f.VT) >= 3:
 					det++
+				case vtPos(f.VT) > 0:
+					low++
 				case f.VT == nil || f.VT.Total == 0:
 					unknown++
 				}
@@ -193,8 +195,8 @@ func init() {
 			if len(list) > 200 {
 				list = list[:200]
 			}
-			return jsonOf(map[string]any{"path": p, "checked": len(list), "detected_count": det, "unknown_count": unknown, "files": list,
-				"note": "1 ou 2 détections sur 70 sont souvent des faux positifs (outils, logiciels peu connus) ; 3 ou plus : suspect. « Unknown » : fichier jamais vu par VirusTotal."}), nil
+			return jsonOf(map[string]any{"path": p, "checked": len(list), "detected_count": det, "low_count": low, "unknown_count": unknown, "files": list,
+				"note": "detected_count : 3 détections ou plus (suspect). low_count : 1 ou 2 détections, souvent des faux positifs (archives auto-extractibles, outils, logiciels peu connus). « Unknown » : fichier jamais vu par VirusTotal."}), nil
 		}})
 
 	register(&Tool{Name: "get_tcp_connections", Label: "TCPView : connexions par programme", Kind: Read, Timeout: 2 * time.Minute,
@@ -256,6 +258,10 @@ func init() {
 			var order []string
 			for _, d := range dlls {
 				k := strings.ToLower(d.Path)
+				// Images natives .NET (NGEN) : jamais signées, normales.
+				if strings.Contains(k, `\assembly\nativeimages_`) {
+					continue
+				}
 				a := by[k]
 				if a == nil {
 					a = &agg{Path: d.Path, Risky: reRiskyLoc.MatchString(d.Path)}
@@ -418,7 +424,10 @@ func init() {
 			if serr != nil {
 				return result(false, ps.Tail(out, 6), errors.New("vidage non créé")), nil
 			}
-			res := map[string]any{"ok": true, "dump": file, "size_mb": st.Size() >> 20}
+			if st.Size() < 64<<10 {
+				return result(false, ps.Tail(out, 8), fmt.Errorf("vidage incomplet (%d octets)", st.Size())), nil
+			}
+			res := map[string]any{"ok": true, "dump": file, "size_mb": float64(st.Size()*10>>20) / 10}
 			if cdb := crashdump.FindCDB(usbBase()); cdb != "" {
 				res["analysis"] = crashdump.Analyze(ctx, cdb, file, filepath.Join(usbBase(), "tools", "symbols"), 8*time.Minute)
 			} else {

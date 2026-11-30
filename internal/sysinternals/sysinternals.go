@@ -552,7 +552,7 @@ type CPUFeature struct {
 	Description string `json:"description"`
 }
 
-var reCore = regexp.MustCompile(`^([A-Za-z0-9_.\-]+)\s+([*-])\s+(.+)$`)
+var reCore = regexp.MustCompile(`^([A-Z][A-Z0-9_.]*)\s+([*-])\s+(.+)$`)
 
 // ParseCoreinfo décode « coreinfo -v » (ou -f) : lignes « NOM  *|-  texte ».
 func ParseCoreinfo(out string) (cpu string, feats []CPUFeature) {

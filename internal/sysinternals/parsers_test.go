@@ -40,7 +40,7 @@ func TestParseListDlls(t *testing.T) {
 }
 
 func TestParseCoreinfo(t *testing.T) {
-	out := "Coreinfo v3.6\r\n\r\nIntel(R) Core(TM) i5-8250U CPU @ 1.60GHz\r\nIntel64 Family 6 Model 142\r\nHYPERVISOR\t-\tHypervisor is present\r\nVMX\t*\tSupports Intel hardware-assisted virtualization\r\nEPT\t*\tSupports Intel extended page tables (SLAT)\r\n"
+	out := "Coreinfo v3.6 - Dump information on system CPU and memory topology\r\nSysinternals - www.sysinternals.com\r\n\r\nIntel(R) Core(TM) i5-8250U CPU @ 1.60GHz\r\nIntel64 Family 6 Model 142\r\nHYPERVISOR\t-\tHypervisor is present\r\nVMX\t*\tSupports Intel hardware-assisted virtualization\r\nEPT\t*\tSupports Intel extended page tables (SLAT)\r\n"
 	cpu, f := ParseCoreinfo(out)
 	if cpu == "" || len(f) != 3 || f[0].Present || !f[1].Present || f[1].Name != "VMX" {
 		t.Fatalf("%q %+v", cpu, f)
