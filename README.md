@@ -135,3 +135,13 @@ La console (`consoleUI`, `cmd/mitsabo/main.go`) et l'interface graphique (`guiUI
 - L'agent nécessite Internet sur le PC client ; sans connexion, utiliser le diagnostic rapide.
 - `get_boot_performance` et plusieurs mesures disque exigent les droits administrateur.
 - La désactivation au démarrage agit sur la session de l'utilisateur qui a lancé Mitsabo PC (HKCU) : si l'élévation se fait avec un autre compte admin, les éléments HKCU concernent ce compte.
+
+## Contribuer
+
+Voir [CONTRIBUTING.md](CONTRIBUTING.md). Les failles de sécurité se signalent en privé : [SECURITY.md](SECURITY.md).
+
+## Licence
+
+[MIT](LICENSE) © 2026 Ando Romain RAZAFINANDRASANA.
+
+Logiciel fourni sans garantie : il agit en administrateur sur des PC réels, à utiliser en connaissance de cause (mode simulation pour découvrir). Windows, Sysinternals, Teams, Chrome, Firefox, Opera, Citrix et les autres noms cités sont des marques de leurs propriétaires ; Mitsabo PC n'est affilié à aucun d'eux et ne redistribue pas leurs logiciels.

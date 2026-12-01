@@ -65,6 +65,9 @@ Options :
 	}
 
 	switch flag.Arg(0) {
+	case "version", "--version", "-v":
+		fmt.Println("Mitsabo PC " + version)
+		return
 	case "diag":
 		quickDiag()
 		return
