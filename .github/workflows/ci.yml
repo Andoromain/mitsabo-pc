@@ -78,6 +78,20 @@ jobs:
           $report = Get-ChildItem usb\rapports\*\*.html -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $report) { Write-Host "::error::Aucun rapport HTML produit"; exit 1 }
           if ($bad.Count -gt 0) { Write-Host "::error::$($bad.Count) outil(s) en échec"; exit 1 }
+      - name: "uv pour Windows-MCP : téléchargement réel et empreinte"
+        if: always()
+        timeout-minutes: 10
+        shell: powershell
+        run: |
+          $out = 'o' | & usb\mitsabo.exe run uv_install 2>&1
+          $out | Select-Object -Last 5 | ForEach-Object { Write-Host "   $_" }
+          $json = @($out | Where-Object { "$_".StartsWith('{') }) | Select-Object -Last 1
+          if (-not $json -or -not ($json | ConvertFrom-Json).ok) { Write-Host "::error::uv_install en échec"; exit 1 }
+          $uvx = 'usb\tools\uv\uvx.exe'
+          if (-not (Test-Path $uvx)) { Write-Host "::error::$uvx absent"; exit 1 }
+          & usb\tools\uv\uv.exe --version
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::uv.exe ne démarre pas"; exit 1 }
+          & usb\mitsabo.exe run get_uv_status
       - name: Outils supplémentaires (lecture + test de vitesse)
         if: always()
         timeout-minutes: 45

@@ -23,6 +23,7 @@ import (
 	"github.com/Andoromain/mitsabo-pc/internal/mcp"
 	"github.com/Andoromain/mitsabo-pc/internal/session"
 	"github.com/Andoromain/mitsabo-pc/internal/tools"
+	"github.com/Andoromain/mitsabo-pc/internal/uvportable"
 )
 
 // DefaultVersion : version de windows-mcp lancée par défaut (épinglée pour
@@ -40,7 +41,16 @@ var Sensibles = []string{"PowerShell", "Registry", "FileSystem", "Process"}
 var noRestore = []string{"Process"}
 
 // ErrNotFound : uvx introuvable (ni sur la clé, ni dans le PATH).
-var ErrNotFound = errors.New("uvx introuvable : copie uv portable dans tools\\uv\\ sur la clé (voir LISEZMOI)")
+var ErrNotFound = errors.New("uvx introuvable sur la clé et dans le PATH")
+
+// goos et installUV sont remplacés par les tests.
+var (
+	goos      = runtime.GOOS
+	installUV = func(ctx context.Context, baseDir string) error {
+		_, err := uvportable.Install(ctx, baseDir, uvportable.Source{})
+		return err
+	}
+)
 
 // Server est une instance de Windows-MCP en cours d'exécution.
 type Server struct {
@@ -73,7 +83,7 @@ func Command(baseDir string, w config.WindowsMCP) (string, error) {
 		return exec.LookPath(cmd)
 	}
 	exe := "uvx"
-	if runtime.GOOS == "windows" {
+	if goos == "windows" {
 		exe = "uvx.exe"
 	}
 	if p := filepath.Join(UVDir(baseDir), exe); fileExists(p) {
@@ -147,11 +157,27 @@ func Start(ctx context.Context, baseDir, version string, w config.WindowsMCP, in
 	if !w.On() {
 		return nil, errors.New("Windows-MCP désactivé dans config.json")
 	}
-	if runtime.GOOS != "windows" && w.Command == "" {
+	if goos != "windows" && w.Command == "" {
 		return nil, errors.New("Windows-MCP ne fonctionne que sous Windows")
 	}
 	cmd, err := Command(baseDir, w)
+	if errors.Is(err, ErrNotFound) && w.Command == "" && !w.Offline {
+		// uv n'est pas redistribué : téléchargé depuis sa release officielle, empreinte vérifiée.
+		if info != nil {
+			info("uv absent de la clé : téléchargement d'uv " + uvportable.Version + " depuis GitHub (≈ 20 Mo, empreinte vérifiée)…")
+		}
+		ictx, icancel := context.WithTimeout(ctx, 10*time.Minute)
+		ierr := installUV(ictx, baseDir)
+		icancel()
+		if ierr != nil {
+			return nil, fmt.Errorf("téléchargement d'uv impossible : %w (sinon, copier uv.exe et uvx.exe dans tools\\uv\\ sur la clé)", ierr)
+		}
+		cmd, err = Command(baseDir, w)
+	}
 	if err != nil {
+		if errors.Is(err, ErrNotFound) && w.Offline {
+			err = fmt.Errorf("%w : mode hors ligne, copier uv.exe et uvx.exe dans tools\\uv\\ sur la clé", err)
+		}
 		return nil, err
 	}
 	timeout := time.Duration(w.StartTimeoutS) * time.Second
@@ -196,7 +222,7 @@ func Start(ctx context.Context, baseDir, version string, w config.WindowsMCP, in
 // Windows-MCP (désactivé, absent, en échec), Mitsabo continue avec ses
 // outils intégrés : renvoie nil et prévient par info.
 func Attach(ctx context.Context, s *session.Session, baseDir, version string, w config.WindowsMCP, info func(string)) *Server {
-	if !w.On() || (runtime.GOOS != "windows" && w.Command == "") {
+	if !w.On() || (goos != "windows" && w.Command == "") {
 		return nil
 	}
 	srv, err := Start(ctx, baseDir, version, w, info)
