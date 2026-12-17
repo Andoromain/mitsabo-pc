@@ -21,6 +21,7 @@ import (
 	"github.com/Andoromain/mitsabo-pc/internal/session"
 	"github.com/Andoromain/mitsabo-pc/internal/sysinternals"
 	"github.com/Andoromain/mitsabo-pc/internal/tools"
+	"github.com/Andoromain/mitsabo-pc/internal/winmcp"
 
 	wr "github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -46,6 +47,12 @@ type App struct {
 	confirmMu sync.Mutex
 	confirmID int
 	pending   map[int]chan bool
+
+	// Windows-MCP : lancé une fois au premier message à l'agent, gardé
+	// jusqu'à la fermeture de l'application (relancé s'il s'est arrêté).
+	wmMu    sync.Mutex
+	wm      *winmcp.Server
+	wmTried bool
 }
 
 // NewApp prépare l'application.
@@ -64,6 +71,9 @@ func (a *App) shutdown(ctx context.Context) {
 	if a.sess != nil {
 		a.sess.Close()
 	}
+	a.wmMu.Lock()
+	a.wm.Close()
+	a.wmMu.Unlock()
 }
 
 func exeDir() string {
@@ -412,22 +422,68 @@ func (a *App) AgentConfirm(id int, ok bool) {
 
 func (a *App) agentReady() (*agent.Agent, error) {
 	a.mu.Lock()
-	defer a.mu.Unlock()
 	if a.ag != nil {
-		return a.ag, nil
+		ag := a.ag
+		a.mu.Unlock()
+		return ag, nil
 	}
 	key := os.Getenv("ANTHROPIC_API_KEY")
 	if key == "" {
 		key = a.apiKey
 	}
+	a.mu.Unlock()
 	if key == "" {
 		return nil, errors.New("clé API verrouillée")
+	}
+	// Démarrage de Windows-MCP hors du verrou : il peut prendre plusieurs minutes.
+	wm := a.windowsMCP()
+
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.ag != nil {
+		return a.ag, nil
 	}
 	skills := agent.LoadSkills(filepath.Join(a.baseDir, "skills"))
 	client := &agent.Client{APIKey: key, Model: a.cfg.Model, MaxTokens: a.cfg.MaxTokens}
 	s := a.sess
+	if wm != nil {
+		s.AddTools(wm.Tools...)
+	}
 	a.ag = agent.New(client, s, skills, guiUI{a}, func() string { return report.HistoryText(a.baseDir, s.Machine) })
 	return a.ag, nil
+}
+
+// windowsMCP lance Windows-MCP au premier appel (et le relance s'il s'est
+// arrêté). nil : indisponible, l'agent garde ses outils intégrés.
+func (a *App) windowsMCP() *winmcp.Server {
+	a.wmMu.Lock()
+	defer a.wmMu.Unlock()
+	if a.wm != nil {
+		select {
+		case <-a.wm.Client.Done():
+			a.wm.Close()
+			a.wm, a.wmTried = nil, false
+		default:
+			return a.wm
+		}
+	}
+	if a.wmTried {
+		return nil
+	}
+	a.wmTried = true
+	w := a.cfg.WindowsMCP
+	if !w.On() || (runtime.GOOS != "windows" && w.Command == "") {
+		return nil
+	}
+	info := func(msg string) { a.emit("agent:info", msg) }
+	srv, err := winmcp.Start(context.Background(), a.baseDir, version, w, info)
+	if err != nil {
+		info("Windows-MCP indisponible, l'agent continue avec ses outils intégrés : " + err.Error())
+		return nil
+	}
+	info(fmt.Sprintf("Windows-MCP prêt : %d outils (écran, souris, clavier, fenêtres).", len(srv.Tools)))
+	a.wm = srv
+	return srv
 }
 
 // AgentSend envoie un message à l'agent (traitement en tâche de fond).

@@ -34,6 +34,7 @@ type Agent struct {
 	MaxSteps int
 
 	messages []message
+	granted  map[string]bool // groupes d'actions accordés pour l'intervention
 	toolDefs []map[string]any
 	system   []map[string]any
 	Usage    struct{ In, Out, CacheRead int }
@@ -60,10 +61,20 @@ Règles :
 - Si un outil échoue (droits, fonction absente), explique-le et continue avec ce qui est disponible.
 - Réponds en français, de façon concise et directe, en texte simple lisible dans une console (pas de tableaux Markdown).`
 
+const windowsMCPPrompt = `
+
+Windows-MCP est actif (outils préfixés win_) : tu peux voir l'écran (win_Screenshot, win_Snapshot) et piloter Windows (win_Click, win_Type, win_App, win_Shortcut…).
+- Pour diagnostiquer, préfère toujours les outils intégrés de Mitsabo : plus rapides, plus fiables, et leurs mesures vont dans le rapport.
+- Utilise win_ quand aucun outil intégré ne convient : lire un message d'erreur affiché, suivre l'interface d'un logiciel, régler un paramètre qui n'existe que dans une fenêtre.
+- Regarde l'écran (win_Screenshot ou win_Snapshot) avant de cliquer, et vérifie le résultat après.
+- win_PowerShell, win_Registry, win_FileSystem et win_Process passent par l'accord du technicien à chaque appel : n'y recours que si aucun outil intégré ne fait la même chose, et dis ce que fait la commande.
+- N'ouvre pas les documents personnels du client et ne saisis jamais de mot de passe.`
+
 // New prépare l'agent : définitions d'outils et prompt système.
 func New(c *Client, s *session.Session, skills []Skill, ui UI, hist HistoryFunc) *Agent {
-	a := &Agent{Client: c, Session: s, Skills: skills, UI: ui, History: hist, MaxSteps: 30}
-	for _, t := range tools.All() {
+	a := &Agent{Client: c, Session: s, Skills: skills, UI: ui, History: hist, MaxSteps: 30, granted: map[string]bool{}}
+	extra := s.ExtraTools()
+	for _, t := range append(tools.All(), extra...) {
 		desc := t.Description
 		if t.Kind == tools.Action {
 			desc = "[ACTION — confirmation du technicien requise] " + desc
@@ -98,6 +109,9 @@ func New(c *Client, s *session.Session, skills []Skill, ui UI, hist HistoryFunc)
 	sb.WriteString("\n\nMachine : " + s.Machine)
 	if s.DryRun {
 		sb.WriteString("\nMODE SIMULATION actif : les actions ne sont pas réellement exécutées.")
+	}
+	if len(extra) > 0 {
+		sb.WriteString(windowsMCPPrompt)
 	}
 	if len(skills) > 0 {
 		sb.WriteString("\n\nSkills disponibles (charge-les avec load_skill) :\n")
@@ -151,12 +165,23 @@ func (a *Agent) Send(ctx context.Context, userText string) error {
 
 		results := make([]map[string]any, 0, len(uses))
 		for _, u := range uses {
-			out, isErr := a.runTool(ctx, u)
+			out, imgs, isErr := a.runTool(ctx, u)
+			var content any = out
+			if len(imgs) > 0 {
+				blocks := []map[string]any{{"type": "text", "text": out}}
+				for _, im := range imgs {
+					blocks = append(blocks, map[string]any{"type": "image", "source": map[string]any{
+						"type": "base64", "media_type": im.MediaType, "data": im.Data,
+					}})
+				}
+				content = blocks
+			}
 			results = append(results, map[string]any{
-				"type": "tool_result", "tool_use_id": u.ID, "content": out, "is_error": isErr,
+				"type": "tool_result", "tool_use_id": u.ID, "content": content, "is_error": isErr,
 			})
 		}
 		a.messages = append(a.messages, message{Role: "user", Content: results})
+		pruneImages(a.messages, MaxImages)
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
@@ -165,7 +190,7 @@ func (a *Agent) Send(ctx context.Context, userText string) error {
 	return nil
 }
 
-func (a *Agent) runTool(ctx context.Context, u block) (string, bool) {
+func (a *Agent) runTool(ctx context.Context, u block) (string, []tools.Image, bool) {
 	var in map[string]any
 	if len(u.Input) > 0 {
 		_ = json.Unmarshal(u.Input, &in)
@@ -179,19 +204,19 @@ func (a *Agent) runTool(ctx context.Context, u block) (string, bool) {
 		for _, sk := range a.Skills {
 			if sk.Name == name {
 				a.UI.Info("Skill chargé : " + sk.Name)
-				return sk.Body, false
+				return sk.Body, nil, false
 			}
 		}
-		return "Skill inconnu : " + name, true
+		return "Skill inconnu : " + name, nil, true
 	case "get_machine_history":
-		return a.History(), false
+		return a.History(), nil, false
 	}
-	t, ok := tools.Get(u.Name)
+	t, ok := a.Session.Tool(u.Name)
 	if !ok {
-		return "Outil inconnu : " + u.Name, true
+		return "Outil inconnu : " + u.Name, nil, true
 	}
 	a.UI.ToolStart(t, in)
-	c := a.Session.Exec(ctx, u.Name, in, a.UI.Confirm)
+	c := a.Session.Exec(ctx, u.Name, in, a.confirm)
 	a.UI.ToolEnd(c)
 	out := c.Output
 	if c.Error != "" {
@@ -203,7 +228,55 @@ func (a *Agent) runTool(ctx context.Context, u block) (string, bool) {
 	if len(out) > session.MaxOutput {
 		out = strings.ToValidUTF8(out[:session.MaxOutput], "") + "…[tronqué]"
 	}
-	return out, c.Status == "erreur"
+	return out, c.Images, c.Status == "erreur"
+}
+
+// confirm demande l'accord du technicien. Les actions d'un groupe
+// (pilotage de l'écran) ne le demandent qu'une fois par intervention ;
+// un refus ne vaut que pour l'action refusée.
+func (a *Agent) confirm(t *tools.Tool, in map[string]any) bool {
+	if t.Group == "" {
+		return a.UI.Confirm(t, in)
+	}
+	if a.granted[t.Group] {
+		return true
+	}
+	g := *t
+	g.Label = t.Label + " — autoriser le pilotage de l'écran (souris, clavier, fenêtres) pour toute l'intervention"
+	if a.UI.Confirm(&g, in) {
+		a.granted[t.Group] = true
+		return true
+	}
+	return false
+}
+
+// MaxImages : nombre de captures d'écran gardées dans la conversation.
+// Les plus anciennes sont remplacées par un texte pour limiter les tokens.
+const MaxImages = 3
+
+func pruneImages(msgs []message, keep int) {
+	seen := 0
+	for i := len(msgs) - 1; i >= 0; i-- {
+		results, ok := msgs[i].Content.([]map[string]any)
+		if !ok {
+			continue
+		}
+		for j := len(results) - 1; j >= 0; j-- {
+			blocks, ok := results[j]["content"].([]map[string]any)
+			if !ok {
+				continue
+			}
+			for k := len(blocks) - 1; k >= 0; k-- {
+				if blocks[k]["type"] != "image" {
+					continue
+				}
+				seen++
+				if seen > keep {
+					blocks[k] = map[string]any{"type": "text", "text": "[ancienne capture d'écran retirée]"}
+				}
+			}
+		}
+	}
 }
 
 // Summarize demande au modèle la synthèse finale de l'intervention (sans outils).

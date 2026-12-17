@@ -25,8 +25,39 @@ type Config struct {
 	Salt      string `json:"salt,omitempty"`
 	DryRun    bool   `json:"dry_run"`
 
+	WindowsMCP WindowsMCP `json:"windows_mcp"`
+
 	path string
 }
+
+// WindowsMCP : serveur MCP Windows-MCP (https://github.com/CursorTouch/Windows-MCP)
+// lancé en local par l'agent pour voir l'écran et piloter Windows.
+type WindowsMCP struct {
+	// Enabled : nil ou true = utilisé s'il est trouvé ; false = jamais.
+	Enabled *bool `json:"enabled,omitempty"`
+	// Command : exécutable à lancer. Vide : tools\uv\uvx.exe sur la clé,
+	// sinon uvx dans le PATH.
+	Command string `json:"command,omitempty"`
+	// Args : arguments. Vide : ["windows-mcp==<version>", "serve"].
+	Args []string `json:"args,omitempty"`
+	// Version de windows-mcp quand Args est vide (vide : dernière version).
+	Version string `json:"version,omitempty"`
+	// ExcludeTools : outils de Windows-MCP à ne pas exposer (ex. "PowerShell").
+	ExcludeTools []string `json:"exclude_tools,omitempty"`
+	// ConfirmEachUI : demander l'accord à chaque clic ou saisie au lieu
+	// d'un accord unique par intervention.
+	ConfirmEachUI bool `json:"confirm_each_ui,omitempty"`
+	// StartTimeoutS : délai de démarrage (le premier lancement télécharge
+	// Python et les dépendances). Défaut 240 s.
+	StartTimeoutS int `json:"start_timeout_s,omitempty"`
+	// Offline : ne rien télécharger (cache uv déjà rempli sur la clé).
+	Offline bool `json:"offline,omitempty"`
+	// Env : variables supplémentaires (ex. WINDOWS_MCP_SCREENSHOT_SCALE).
+	Env map[string]string `json:"env,omitempty"`
+}
+
+// On indique si Windows-MCP doit être utilisé.
+func (w WindowsMCP) On() bool { return w.Enabled == nil || *w.Enabled }
 
 // Load lit baseDir/config.json (valeurs par défaut si absent).
 func Load(baseDir string) (*Config, error) {

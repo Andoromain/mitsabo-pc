@@ -21,7 +21,7 @@ La CI GitHub exécute réellement les outils sur un Windows (diagnostic, Sysinte
 **Outils**
 - Un outil = une entrée déclarée (`internal/tools`) : nom, description claire pour l'agent, schéma des paramètres, validation.
 - Lecture (`Read`) ou action (`Action`). Une action doit être **réversible** autant que possible (renommer plutôt que supprimer, désactiver plutôt que désinstaller) et sa description doit dire ce qu'elle modifie.
-- Jamais de commande libre construite à partir d'un texte de l'agent.
+- Jamais de commande libre construite à partir d'un texte de l'agent. Seule exception : `win_PowerShell` de Windows-MCP, toujours soumis à l'accord du technicien à chaque commande (désactivable par `exclude_tools`).
 - Les scripts PowerShell reçoivent leurs paramètres dans `$P`. **Ne jamais utiliser `$p`** : PowerShell ignore la casse et écraserait les paramètres (un test le vérifie).
 - Messages et sorties en français.
 
