@@ -28,6 +28,16 @@
       </v-card>
     </v-col>
     <v-col cols="12" lg="5">
+      <v-card class="mb-6">
+        <CardTitle title="Windows-MCP : uv" :subtitle="uvText" icon="mdi-monitor-eye" :color="uv?.installed ? 'success' : 'warning'">
+          <v-btn :color="uv?.installed ? undefined : 'primary'" :variant="uv?.installed ? 'tonal' : 'flat'" prepend-icon="mdi-download" :loading="store.loading.uv_install" @click="installUV">
+            {{ uv?.installed ? 'Réinstaller' : 'Installer uv' }}
+          </v-btn>
+        </CardTitle>
+        <v-card-text class="text-body-2 text-medium-emphasis pt-0">
+          uv lance Windows-MCP, qui permet à l'assistant de voir et piloter l'écran. Téléchargé depuis sa release officielle sur GitHub, empreinte vérifiée, dans tools\uv sur la clé. L'assistant le fait aussi tout seul au premier lancement. Rien n'est installé sur le PC.
+        </v-card-text>
+      </v-card>
       <v-card>
         <CardTitle title="À propos" icon="mdi-information-outline" color="info" />
         <v-list density="compact" class="bg-transparent">
@@ -44,10 +54,25 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { api } from '../api'
-import { store, notify, refreshInfo } from '../store'
+import { store, notify, refreshInfo, refresh, runAction } from '../store'
 import CardTitle from '../components/CardTitle.vue'
+
+onMounted(() => refresh('get_uv_status'))
+const uv = computed(() => store.results.get_uv_status)
+const uvText = computed(() => {
+  const s = uv.value
+  if (!s) return ''
+  return s.installed ? `Installé sur la clé${s.version ? ' · version ' + s.version : ''}` : 'Pas encore sur la clé'
+})
+async function installUV() {
+  await runAction('uv_install', {}, {
+    title: uv.value?.installed ? 'Réinstaller uv ?' : 'Installer uv sur la clé ?',
+    text: 'Téléchargement d’uv (≈ 20 Mo) depuis sa release officielle sur GitHub (astral-sh/uv), empreinte SHA-256 vérifiée, dans tools\\uv sur la clé. Le PC n’est pas modifié.',
+    refreshAfter: ['get_uv_status'],
+  })
+}
 
 const key = ref('')
 const pw1 = ref('')

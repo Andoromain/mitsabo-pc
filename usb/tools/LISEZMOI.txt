@@ -4,5 +4,6 @@ Dossier pour les outils portables complémentaires (non fournis) :
 Mitsabo PC n'en dépend pas ; ils servent pour les vérifications manuelles approfondies.
 
 Windows-MCP (voir et piloter l'écran depuis l'agent) :
-- copier uv.exe et uvx.exe (https://github.com/astral-sh/uv/releases, uv-x86_64-pc-windows-msvc.zip) dans tools\uv\
-- au premier lancement de l'agent avec Internet, uv télécharge Python et Windows-MCP dans tools\uv\ ; ensuite tout reste sur la clé.
+- uv est téléchargé tout seul dans tools\uv\ au premier lancement de l'agent avec Internet (release officielle GitHub, empreinte vérifiée), ou à l'avance avec le bouton « Installer uv » de la page Réglages ;
+- hors ligne : copier uv.exe et uvx.exe (https://github.com/astral-sh/uv/releases, uv-x86_64-pc-windows-msvc.zip) dans tools\uv\ ;
+- uv télécharge ensuite Python et Windows-MCP dans tools\uv\ ; tout reste sur la clé.

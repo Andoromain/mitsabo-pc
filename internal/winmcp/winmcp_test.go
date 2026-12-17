@@ -179,3 +179,71 @@ func TestDefaults(t *testing.T) {
 		t.Fatalf("commande : %q %v", got, err)
 	}
 }
+
+// withFakeInstall remplace le téléchargement d'uv : « uvx.exe » est une copie
+// du binaire de test (faux Windows-MCP).
+func withFakeInstall(t *testing.T, calls *int) {
+	t.Helper()
+	oldOS, oldInstall := goos, installUV
+	t.Cleanup(func() { goos, installUV = oldOS, oldInstall })
+	goos = "windows"
+	t.Setenv("PATH", "")
+	installUV = func(ctx context.Context, baseDir string) error {
+		*calls++
+		b, err := os.ReadFile(os.Args[0])
+		if err != nil {
+			return err
+		}
+		if err := os.MkdirAll(UVDir(baseDir), 0o755); err != nil {
+			return err
+		}
+		return os.WriteFile(filepath.Join(UVDir(baseDir), "uvx.exe"), b, 0o755)
+	}
+}
+
+func TestAutoInstallUV(t *testing.T) {
+	calls := 0
+	withFakeInstall(t, &calls)
+	dir := t.TempDir()
+	var msgs []string
+	w := config.WindowsMCP{Env: map[string]string{mcptest.EnvVar: "1"}, StartTimeoutS: 10}
+	srv, err := Start(context.Background(), dir, "", w, func(m string) { msgs = append(msgs, m) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer srv.Close()
+	if calls != 1 || len(srv.Tools) == 0 {
+		t.Fatalf("téléchargements : %d, outils : %d", calls, len(srv.Tools))
+	}
+	if !strings.Contains(strings.Join(msgs, "\n"), "téléchargement d'uv") {
+		t.Fatalf("messages : %v", msgs)
+	}
+	// Deuxième lancement : uv est déjà sur la clé.
+	srv2, err := Start(context.Background(), dir, "", w, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv2.Close()
+	if calls != 1 {
+		t.Fatalf("uv retéléchargé (%d)", calls)
+	}
+}
+
+func TestAutoInstallUVOffline(t *testing.T) {
+	calls := 0
+	withFakeInstall(t, &calls)
+	_, err := Start(context.Background(), t.TempDir(), "", config.WindowsMCP{Offline: true}, nil)
+	if err == nil || calls != 0 || !strings.Contains(err.Error(), "hors ligne") {
+		t.Fatalf("hors ligne : %v (%d téléchargements)", err, calls)
+	}
+}
+
+func TestAutoInstallUVFails(t *testing.T) {
+	calls := 0
+	withFakeInstall(t, &calls)
+	installUV = func(ctx context.Context, baseDir string) error { calls++; return os.ErrPermission }
+	_, err := Start(context.Background(), t.TempDir(), "", config.WindowsMCP{}, nil)
+	if err == nil || calls != 1 || !strings.Contains(err.Error(), "téléchargement d'uv impossible") {
+		t.Fatalf("échec : %v (%d)", err, calls)
+	}
+}

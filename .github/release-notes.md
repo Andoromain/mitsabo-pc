@@ -9,7 +9,7 @@ Kit de maintenance Windows 10/11 portable sur clé USB : analyse, correction et 
 **Mise à jour d'une clé existante** : remplacer `MitsaboPC.exe`, `mitsabo.exe` et le dossier `skills\`. Garder `tools\` (Sysinternals, installeurs déjà téléchargés) et `rapports\` (historique des PC).
 
 ### Contenu
-- **74 outils** : 45 en lecture, 29 actions. Chaque action demande une confirmation et crée un point de restauration automatique avant la première modification.
+- **76 outils** : 46 en lecture, 30 actions. Chaque action demande une confirmation et crée un point de restauration automatique avant la première modification.
 - **Interface graphique** : tableau de bord avec score de santé, processus et graphiques en temps réel, démarrage, santé des disques (SMART façon CrystalDiskInfo), stockage, matériel, écrans bleus, sécurité, réseau, Sysinternals, maintenance, logiciels, assistant IA, rapports.
 - **Diagnostic complet sans IA** et rapport HTML à remettre au client ; historique par machine.
 - **Écrans bleus** : lecture des minidumps (code d'arrêt expliqué, pilote en cause), analyse approfondie avec le débogueur Microsoft si présent.
@@ -26,5 +26,5 @@ Kit de maintenance Windows 10/11 portable sur clé USB : analyse, correction et 
 - **L'interface a besoin de WebView2**, présent sur Windows 11 et sur Windows 10 à jour.
 - **Espace sur la clé** : Sysinternals essentiels ≈ 240 Mo (suite complète ≈ 445 Mo) ; installeurs des 5 logiciels ≈ 710 Mo.
 - **Matériel** : santé SMART, Wi-Fi, batterie et températures ne s'affichent que sur un vrai PC, pas dans une machine virtuelle.
-- **Windows-MCP a besoin de uv, non fourni dans le zip** : télécharger `uv-x86_64-pc-windows-msvc.zip` (https://github.com/astral-sh/uv/releases) et copier `uv.exe` et `uvx.exe` dans `tools\uv\` sur la clé. Au premier lancement de l'agent avec Internet, uv télécharge Python et Windows-MCP dans `tools\uv\` (≈ 200 Mo, une à trois minutes). Sans uv, l'agent fonctionne comme avant, avec ses outils intégrés.
+- **Windows-MCP a besoin d'uv, qui n'est pas dans le zip** : Mitsabo le télécharge tout seul au premier lancement de l'agent avec Internet, depuis sa release officielle sur GitHub, empreinte SHA-256 vérifiée (≈ 20 Mo, puis ≈ 200 Mo pour Python et Windows-MCP, une à trois minutes). Le bouton « Installer uv » de la page Réglages le fait à l'avance. Hors ligne, copier `uv.exe` et `uvx.exe` dans `tools\uv\` à la main.
 - Empreintes SHA-256 dans `SHA256SUMS.txt`.
