@@ -16,6 +16,7 @@ USB/
 ├── config.json             modèle, max_tokens, clé API chiffrée
 ├── skills/                 procédures de diagnostic (SKILL.md)
 ├── tools/                  outils portables optionnels (Autoruns, CrystalDiskInfo…)
+│   └── uv/                 uv portable pour Windows-MCP (uvx.exe, Python et cache)
 ├── rapports/NOM-PC/        rapports HTML + historique JSON par machine
 └── logs/                   journal JSONL de chaque outil exécuté
 ```
@@ -49,7 +50,7 @@ Dans l'agent : `/rapport` (synthèse IA + rapport), `/quitter`, `/cout` (tokens 
 
 ## Sécurité
 
-- Le modèle n'a **pas de shell libre** : uniquement les 74 outils déclarés (45 lecture, 29 actions).
+- Le modèle n'a **pas de shell libre** parmi ses outils intégrés : uniquement les 74 outils déclarés (45 lecture, 29 actions). Exception : `win_PowerShell` de Windows-MCP (voir plus bas), qui demande l'accord à chaque commande et se désactive par `exclude_tools`.
 - Chaque action demande une confirmation o/n. Un refus est transmis au modèle comme définitif.
 - Point de restauration créé automatiquement avant la première action (Windows en limite la création à un par 24 h : le point existant est alors signalé).
 - Entrées validées en Go : PID ≥ 5 et nom correspondant au PID, processus et services système protégés (lsass, csrss, svchost, RpcSs, WinDefend…), GUID, lettre de lecteur, cibles de nettoyage en liste fermée.
@@ -71,6 +72,36 @@ Menu 8 de la console, page « Logiciels » de l'interface, ou demande à l'agent
 ## Sysinternals
 
 La suite Microsoft Sysinternals n'est pas incluse dans le dépôt : le bouton « Installer sur la clé » (ou l'outil `sysinternals_install`) télécharge depuis download.sysinternals.com, dans `tools\sysinternals`, les 15 outils essentiels (Autoruns, Sigcheck, Handle, Process Explorer, Process Monitor, TCPView, RAMMap, DiskMon, ZoomIt, ListDLLs, ProcDump, Coreinfo, Streams, PendMoves, PsTools) ou, sur option, la suite complète (≈ 360 Mo, 445 Mo sur la clé ; versions ARM64 ignorées). L'agent utilise les versions ligne de commande (autorunsc, sigcheck, handle, tcpvcon, listdlls, coreinfo, streams, pendmoves, psping, procdump) ; la page Sysinternals ouvre aussi les outils graphiques (Process Explorer, Process Monitor, TCPView, Autoruns, RAMMap, DiskMon, ZoomIt, et avec la suite complète VMMap, DiskView, Disk2vhd, AccessEnum, ShareEnum, LoadOrder, WinObj, Desktops, BgInfo). Les outils sont lancés avec `-accepteula`, ce qui enregistre l'acceptation de la licence dans le registre de l'utilisateur sur le PC.
+
+## Windows-MCP (voir et piloter l'écran)
+
+Quand [Windows-MCP](https://github.com/CursorTouch/Windows-MCP) (licence MIT) est disponible, l'agent peut aussi voir l'écran et piloter Windows : capture d'écran, lecture des fenêtres, clics, saisie, raccourcis, lancement d'applications. Utile pour lire un message d'erreur affiché ou suivre l'interface d'un logiciel. Les outils intégrés restent prioritaires pour le diagnostic.
+
+Mitsabo lance lui-même le serveur en local (`uvx windows-mcp==0.9.1 serve`, transport stdio) et transmet ses outils au modèle sous le préfixe `win_`. Rien ne passe par Internet à part l'API Claude : le serveur tourne sur le PC du client et s'arrête avec Mitsabo.
+
+**Installation sur la clé** (non fourni dans le zip) : télécharger uv pour Windows x64 (`uv-x86_64-pc-windows-msvc.zip`, https://github.com/astral-sh/uv/releases) et copier `uv.exe` et `uvx.exe` dans `tools\uv\`. Au premier lancement de l'agent avec Internet, uv télécharge Python 3.14 et Windows-MCP dans `tools\uv\` (≈ 200 Mo, une à trois minutes) ; les fois suivantes, tout est déjà sur la clé. Sans uv sur la clé, Mitsabo cherche `uvx` dans le PATH, puis continue sans Windows-MCP.
+
+**Accords** :
+- Lecture de l'écran (`win_Screenshot`, `win_Snapshot`, `win_Scrape`, `win_Wait`…) : sans accord.
+- Pilotage (`win_Click`, `win_Type`, `win_App`, `win_Shortcut`…) : un seul accord, au premier geste, valable pour toute l'intervention. Un refus ne vaut que pour ce geste.
+- `win_PowerShell`, `win_Registry`, `win_FileSystem`, `win_Process` et tout outil sans indication de lecture seule : accord à chaque appel, avec la commande affichée. Point de restauration avant la première action (sauf `win_Process`).
+- Mode simulation : les actions ne sont pas exécutées.
+
+**Réglages** (`config.json`, tous facultatifs) :
+
+```json
+"windows_mcp": {
+  "enabled": true,
+  "version": "0.9.1",
+  "exclude_tools": ["PowerShell", "Registry"],
+  "confirm_each_ui": false,
+  "offline": false,
+  "start_timeout_s": 240,
+  "env": { "WINDOWS_MCP_SCREENSHOT_SCALE": "0.75" }
+}
+```
+
+`enabled: false` coupe Windows-MCP ; `exclude_tools` retire des outils ; `confirm_each_ui` demande l'accord à chaque clic ; `offline` interdit tout téléchargement (cache déjà rempli) ; `command` et `args` remplacent la commande de lancement. La télémétrie de Windows-MCP est coupée (`ANONYMIZED_TELEMETRY=false`), les captures sont limitées à 1560 px de côté pour que les coordonnées restent justes une fois l'image reçue par l'API. Seules les 3 dernières captures restent dans la conversation. Journal du serveur : `logs\windows-mcp_<date>.log`.
 
 ## Analyse des écrans bleus
 
@@ -123,6 +154,8 @@ internal/tools      outils + scripts PowerShell embarqués
 internal/ps         exécution PowerShell / commandes natives (UTF-8, UTF-16 de sfc)
 internal/session    exécution, confirmations, point de restauration, journal
 internal/agent      boucle agent (API Messages, tool use, skills, cache de prompt)
+internal/mcp        client MCP stdio minimal (initialize, tools/list, tools/call)
+internal/winmcp     lancement de Windows-MCP, classement de ses outils (lecture, pilotage, sensibles)
 internal/report     constats automatiques, rapport HTML, historique
 internal/config     config.json, clé API chiffrée
 ```
@@ -133,6 +166,7 @@ La console (`consoleUI`, `cmd/mitsabo/main.go`) et l'interface graphique (`guiUI
 
 - Exe non signé : SmartScreen ou l'antivirus peuvent avertir au premier lancement.
 - L'agent nécessite Internet sur le PC client ; sans connexion, utiliser le diagnostic rapide.
+- Windows-MCP : le premier lancement télécharge Python et ses dépendances (Internet requis) ; sur une clé lente, le démarrage peut prendre plusieurs minutes.
 - `get_boot_performance` et plusieurs mesures disque exigent les droits administrateur.
 - La désactivation au démarrage agit sur la session de l'utilisateur qui a lancé Mitsabo PC (HKCU) : si l'élévation se fait avec un autre compte admin, les éléments HKCU concernent ce compte.
 

@@ -23,6 +23,7 @@ import (
 	"github.com/Andoromain/mitsabo-pc/internal/report"
 	"github.com/Andoromain/mitsabo-pc/internal/session"
 	"github.com/Andoromain/mitsabo-pc/internal/tools"
+	"github.com/Andoromain/mitsabo-pc/internal/winmcp"
 )
 
 // version est remplacée à la compilation par le workflow de release (-X main.version=…).
@@ -330,6 +331,10 @@ func runAgent() {
 	defer s.Close()
 	skills := agent.LoadSkills(filepath.Join(baseDir, "skills"))
 	client := &agent.Client{APIKey: key, Model: cfg.Model, MaxTokens: cfg.MaxTokens}
+	wctx, wcancel := interruptible()
+	wm := winmcp.Attach(wctx, s, baseDir, version, cfg.WindowsMCP, consoleUI{}.Info)
+	wcancel()
+	defer wm.Detach(s)
 	a := agent.New(client, s, skills, consoleUI{}, func() string { return report.HistoryText(baseDir, s.Machine) })
 
 	fmt.Printf("\n%sAgent Mitsabo PC%s — modèle %s, %d skills chargés%s\n", c.Bold+c.Cyan, c.Reset, cfg.Model, len(skills), simTag())

@@ -10,3 +10,5 @@ logs/
 usb/MitsaboPC.exe
 gui/rsrc_windows_*.syso
 gui/go.sum
+# uv portable et son cache (Windows-MCP), à copier sur la clé
+usb/tools/uv/

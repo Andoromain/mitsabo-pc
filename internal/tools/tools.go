@@ -37,9 +37,47 @@ type Tool struct {
 	// NoRestore : action qui ne modifie pas le système (téléchargement sur
 	// la clé, mesure) : pas de point de restauration automatique avant.
 	NoRestore bool
-	script    string
-	validate  func(in map[string]any) error
-	native    func(ctx context.Context, in map[string]any) (string, error)
+	// Group regroupe des actions accordées une seule fois par intervention
+	// (ex. GroupPilotage pour la souris et le clavier de Windows-MCP).
+	Group    string
+	script   string
+	validate func(in map[string]any) error
+	native   func(ctx context.Context, in map[string]any) (string, error)
+	rich     func(ctx context.Context, in map[string]any) (string, []Image, error)
+}
+
+// GroupPilotage : souris, clavier et fenêtres pilotés par Windows-MCP.
+const GroupPilotage = "pilotage"
+
+// Image est une image renvoyée par un outil (capture d'écran).
+type Image struct {
+	MediaType string // ex. image/png
+	Data      string // base64
+}
+
+// External crée un outil fourni hors de ce paquet (serveur MCP). Il n'est
+// pas ajouté au registre : la session qui l'utilise le garde (Session.AddTools).
+func External(name, label, desc string, kind Kind, schema map[string]any, timeout time.Duration,
+	run func(ctx context.Context, in map[string]any) (string, []Image, error)) *Tool {
+	if schema == nil {
+		schema = obj(nil)
+	}
+	if timeout == 0 {
+		timeout = 90 * time.Second
+	}
+	return &Tool{Name: name, Label: label, Description: desc, Kind: kind, Schema: schema, Timeout: timeout, rich: run}
+}
+
+// RunRich exécute l'outil et renvoie aussi ses images éventuelles.
+func (t *Tool) RunRich(ctx context.Context, in map[string]any) (string, []Image, error) {
+	if t.rich != nil {
+		if in == nil {
+			in = map[string]any{}
+		}
+		return t.rich(ctx, in)
+	}
+	out, err := t.Run(ctx, in)
+	return out, nil, err
 }
 
 // Run exécute l'outil et renvoie un texte (JSON le plus souvent).

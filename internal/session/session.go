@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"sync"
 	"time"
 
@@ -26,6 +27,8 @@ type Call struct {
 	Error    string         `json:"error,omitempty"`
 	Status   string         `json:"status"` // ok, erreur, refusé, simulé
 	Duration float64        `json:"duration_s"`
+	// Images : captures d'écran renvoyées au modèle (pas dans le journal).
+	Images []tools.Image `json:"-"`
 }
 
 // Confirmer demande l'accord du technicien avant une action.
@@ -43,6 +46,7 @@ type Session struct {
 	Calls       []Call
 	Latest      map[string]string // dernier résultat brut par outil
 	Summary     string            // synthèse finale (agent)
+	extra       map[string]*tools.Tool
 	restoreDone bool
 	logFile     *os.File
 }
@@ -69,13 +73,55 @@ func (s *Session) Close() {
 	}
 }
 
+// AddTools ajoute des outils externes (Windows-MCP) à cette session.
+func (s *Session) AddTools(ts ...*tools.Tool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.extra == nil {
+		s.extra = map[string]*tools.Tool{}
+	}
+	for _, t := range ts {
+		s.extra[t.Name] = t
+	}
+}
+
+// RemoveTools retire les outils externes (serveur arrêté).
+func (s *Session) RemoveTools() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.extra = nil
+}
+
+// Tool cherche un outil : outils intégrés puis outils externes de la session.
+func (s *Session) Tool(name string) (*tools.Tool, bool) {
+	if t, ok := tools.Get(name); ok {
+		return t, true
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	t, ok := s.extra[name]
+	return t, ok
+}
+
+// ExtraTools renvoie les outils externes de la session, triés par nom.
+func (s *Session) ExtraTools() []*tools.Tool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := make([]*tools.Tool, 0, len(s.extra))
+	for _, t := range s.extra {
+		out = append(out, t)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	return out
+}
+
 // MaxOutput limite la taille d'un résultat renvoyé au modèle.
 const MaxOutput = 14000
 
 // Exec lance un outil. Pour une action : confirmation, point de restauration
 // automatique avant la première action, mode simulation.
 func (s *Session) Exec(ctx context.Context, name string, input map[string]any, confirm Confirmer) Call {
-	t, ok := tools.Get(name)
+	t, ok := s.Tool(name)
 	if !ok {
 		return s.record(Call{Time: time.Now(), Tool: name, Status: "erreur", Error: "outil inconnu"})
 	}
@@ -113,9 +159,10 @@ func (s *Session) Exec(ctx context.Context, name string, input map[string]any, c
 		}
 	}
 	start := time.Now()
-	out, err := t.Run(ctx, input)
+	out, imgs, err := t.RunRich(ctx, input)
 	c.Duration = time.Since(start).Seconds()
 	c.Output = out
+	c.Images = imgs
 	c.Status = "ok"
 	if err != nil {
 		c.Status = "erreur"
